@@ -1,0 +1,158 @@
+/* ============ Atlantis Office — общий каркас ============ */
+:root{
+  --atl-blue:#08304a; --atl-teal:#0e7490; --atl-teal-d:#0b5b73; --atl-cyan:#06b6d4;
+  --atl-bg:#e7eef3; --atl-ribbon:#f6f9fb; --atl-line:#d5e1e8; --atl-ink:#1b2a35;
+  --atl-mute:#5f7482; --atl-danger:#b3382c; --atl-ok:#1e7a46;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;font-family:"Segoe UI",Tahoma,system-ui,Arial,sans-serif;font-size:14px;
+  color:var(--atl-ink);background:var(--atl-bg);display:flex;flex-direction:column;overflow:hidden;
+}
+button{font:inherit}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#b8c9d3;border-radius:6px;border:2px solid #eef3f6}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- Шапка ---------- */
+.atl-header{
+  background:linear-gradient(115deg,#072a41 0%,#0a4258 55%,#0e7490 100%);
+  color:#fff;display:flex;align-items:center;gap:10px;padding:0 14px;height:52px;
+  box-shadow:0 2px 10px rgba(4,32,48,.4);z-index:30;flex:0 0 auto;
+}
+.atl-logo{
+  width:34px;height:34px;border-radius:9px;flex:0 0 auto;
+  background:linear-gradient(135deg,#22d3ee,#0e7490 60%,#08304a);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 2px 6px rgba(0,0,0,.35);
+}
+.atl-brand{font-weight:600;font-size:15px;letter-spacing:.2px;line-height:1.05;white-space:nowrap}
+.atl-brand small{display:block;font-size:9.5px;font-weight:400;letter-spacing:2px;text-transform:uppercase;opacity:.72}
+.atl-module-chip{
+  font-size:11px;letter-spacing:.6px;text-transform:uppercase;padding:4px 10px;border-radius:20px;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);white-space:nowrap;
+}
+.atl-filename{
+  font-size:12.5px;color:#d8eef6;background:rgba(255,255,255,.09);
+  padding:5px 12px;border-radius:18px;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.atl-header .spacer{flex:1}
+.atl-header .atl-btn.hdr{
+  background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.28);color:#eaf6fa;
+}
+.atl-header .atl-btn.hdr:hover{background:rgba(255,255,255,.22);color:#fff;border-color:rgba(255,255,255,.5)}
+.atl-header .atl-btn.hdr.primary{background:linear-gradient(180deg,#0e7490,#0a576e);border-color:#1289ab;color:#fff}
+.atl-header .atl-btn.hdr.primary:hover{filter:brightness(1.12)}
+
+/* ---------- Кнопки ---------- */
+.atl-btn{
+  display:inline-flex;align-items:center;gap:7px;border:1px solid var(--atl-line);background:#fff;
+  color:var(--atl-ink);border-radius:7px;padding:6px 12px;font-size:12.5px;cursor:pointer;
+  transition:background .12s,border-color .12s,color .12s;white-space:nowrap;user-select:none;
+}
+.atl-btn:hover{border-color:var(--atl-teal);color:var(--atl-teal-d);background:#f2fafc}
+.atl-btn.primary{background:linear-gradient(180deg,#0e7490,#0b5b73);border-color:#0a4c60;color:#fff}
+.atl-btn.primary:hover{filter:brightness(1.1);color:#fff}
+.atl-btn.danger:hover{border-color:var(--atl-danger);color:var(--atl-danger);background:#fdf1ef}
+.atl-btn:disabled{opacity:.45;cursor:default;pointer-events:none}
+.atl-btn.sm{padding:4px 9px;font-size:12px}
+.atl-select{
+  border:1px solid var(--atl-line);border-radius:7px;background:#fff;color:var(--atl-ink);
+  font-size:12.5px;padding:5px 8px;cursor:pointer;max-width:170px;
+}
+.atl-select:hover{border-color:var(--atl-teal)}
+.atl-input{
+  border:1px solid var(--atl-line);border-radius:7px;padding:5px 9px;font-size:13px;font-family:inherit;
+  color:var(--atl-ink);background:#fff;outline:none;
+}
+.atl-input:focus{border-color:var(--atl-teal);box-shadow:0 0 0 2px rgba(14,116,144,.15)}
+
+/* ---------- Лента ---------- */
+.atl-ribbon{
+  display:flex;align-items:stretch;gap:0;background:var(--atl-ribbon);
+  border-bottom:1px solid var(--atl-line);padding:7px 10px 6px;min-height:66px;
+  overflow-x:auto;overflow-y:hidden;z-index:20;flex:0 0 auto;
+}
+.atl-group{display:flex;flex-direction:column;justify-content:space-between;padding:0 12px;border-right:1px solid var(--atl-line);flex:0 0 auto}
+.atl-group:last-child{border-right:0}
+.atl-group .g-btns{display:flex;align-items:center;gap:4px;min-height:34px}
+.atl-group .g-lbl{font-size:9.5px;color:var(--atl-mute);text-transform:uppercase;letter-spacing:.8px;text-align:center;padding-top:3px;white-space:nowrap}
+.atl-tb{
+  width:30px;height:30px;border:1px solid transparent;background:transparent;border-radius:6px;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--atl-ink);
+  transition:background .1s,border-color .1s;
+}
+.atl-tb:hover{background:#e3f2f7;border-color:var(--atl-line)}
+.atl-tb.on{background:#cdeef5;border-color:var(--atl-teal);color:var(--atl-teal-d)}
+.atl-tb svg{width:16px;height:16px;display:block}
+.atl-tb .glyph{font-size:14px;font-weight:600;line-height:1}
+.atl-tb .glyph.i{font-style:italic;font-family:Georgia,serif}
+.atl-tb .glyph.u{text-decoration:underline}
+.atl-tb .glyph.s{text-decoration:line-through}
+.atl-sep{width:1px;height:26px;background:var(--atl-line);margin:0 6px;flex:0 0 auto}
+.atl-color{width:30px;height:30px;border:1px solid var(--atl-line);border-radius:6px;padding:2px;background:#fff;cursor:pointer}
+.atl-color::-webkit-color-swatch-wrapper{padding:1px}
+.atl-color::-webkit-color-swatch{border:none;border-radius:4px}
+.atl-num{width:58px}
+
+/* ---------- Рабочая область ---------- */
+.atl-work{flex:1;position:relative;overflow:auto;display:flex}
+.atl-empty-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--atl-mute);pointer-events:none}
+
+/* ---------- Статус-бар ---------- */
+.atl-status{
+  background:linear-gradient(180deg,#0b5b73,#0e7490);color:#dff3f8;display:flex;align-items:center;
+  gap:18px;padding:5px 16px;font-size:12px;flex:0 0 auto;z-index:20;min-height:26px;
+}
+.atl-status .st-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.atl-status .st-sep{width:1px;height:14px;background:rgba(255,255,255,.25)}
+.atl-status .spacer{flex:1}
+.atl-status .brand-mark{opacity:.75;font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase}
+
+/* ---------- Тост ---------- */
+.atl-toast{
+  position:fixed;bottom:46px;left:50%;transform:translateX(-50%) translateY(16px);
+  background:#0d2f3d;color:#e8f7fb;padding:10px 20px;border-radius:9px;font-size:13px;
+  opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:200;
+  box-shadow:0 8px 24px rgba(3,30,42,.4);max-width:70vw;text-align:center;
+}
+.atl-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.atl-toast.err{background:#5a1f18;color:#ffe9e5}
+
+/* ---------- Модальное окно ---------- */
+.atl-modal-ov{position:fixed;inset:0;background:rgba(6,30,42,.45);display:none;align-items:center;justify-content:center;z-index:300}
+.atl-modal-ov.show{display:flex}
+.atl-modal{
+  background:#fff;border-radius:12px;box-shadow:0 18px 60px rgba(3,30,42,.45);width:min(430px,92vw);
+  overflow:hidden;animation:atlPop .18s ease-out;
+}
+@keyframes atlPop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+.atl-modal .m-head{padding:14px 18px 10px;font-weight:600;font-size:15px;border-bottom:1px solid var(--atl-line);display:flex;justify-content:space-between;align-items:center}
+.atl-modal .m-body{padding:16px 18px;font-size:13.5px;line-height:1.5}
+.atl-modal .m-foot{padding:12px 18px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--atl-line);background:#f6f9fb}
+.atl-modal .m-close{border:0;background:none;font-size:18px;cursor:pointer;color:var(--atl-mute);line-height:1}
+.atl-modal .m-close:hover{color:var(--atl-danger)}
+
+/* ---------- Печать ---------- */
+@media print{
+  .atl-header,.atl-ribbon,.atl-status,.atl-toast,.atl-modal-ov{display:none!important}
+  body{overflow:visible;background:#fff}
+  .atl-work{overflow:visible;display:block}
+}
+
+/* ---------- Общие потоки файлов ---------- */
+.atl-drop{position:relative}
+.atl-drop-menu{
+  position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--atl-line);
+  border-radius:9px;box-shadow:0 10px 30px rgba(4,32,48,.28);padding:6px;display:none;
+  min-width:210px;z-index:120;
+}
+.atl-drop-menu.show{display:block}
+.atl-drop-menu .dd-title{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--atl-mute);padding:5px 10px 3px}
+.atl-drop-menu button{
+  display:flex;width:100%;align-items:center;gap:9px;border:0;background:none;padding:8px 10px;
+  border-radius:6px;cursor:pointer;font-size:12.5px;color:var(--atl-ink);text-align:left;
+}
+.atl-drop-menu button:hover{background:#eaf6fa;color:var(--atl-teal-d)}
+.atl-drop-menu button .fmt{font-weight:700;color:var(--atl-teal);min-width:38px}

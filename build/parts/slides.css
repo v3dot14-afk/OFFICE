@@ -1,0 +1,20 @@
+/* ============ Atlantis Office — Слайды (PPTX) ============ */
+.atl-work-slides{background:#dfe8ee;flex-direction:row}
+.atl-slides-side{width:192px;background:#f6f9fb;border-right:1px solid var(--atl-line);display:flex;flex-direction:column;overflow-y:auto;flex:0 0 auto;padding-bottom:16px}
+.atl-side-head{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--atl-mute);padding:12px 14px 4px}
+.atl-slide-item{position:relative;margin:8px 12px 0;border:2px solid var(--atl-line);border-radius:7px;background:#fff;cursor:pointer;overflow:hidden;flex:0 0 auto}
+.atl-slide-item:hover{border-color:#9fc6d4}
+.atl-slide-item.on{border-color:var(--atl-teal);box-shadow:0 0 0 3px rgba(14,116,144,.22)}
+.atl-slide-item .num{position:absolute;top:4px;left:5px;font-size:10px;color:#fff;background:rgba(8,48,74,.78);border-radius:9px;padding:1px 7px;z-index:3}
+.atl-slide-thumb{height:96px;position:relative;overflow:hidden;background:#fff}
+.atl-stage{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:26px;min-width:0}
+.atl-slide-canvas{position:relative;background:#fff;width:960px;height:540px;box-shadow:0 8px 34px rgba(15,50,70,.32);transform-origin:top center;flex:0 0 auto}
+.atl-shape{position:absolute;box-sizing:border-box}
+.atl-shape.sel{outline:2px solid var(--atl-cyan);outline-offset:1px;z-index:5}
+.atl-shape .shape-text{width:100%;height:100%;overflow:hidden;outline:none;word-break:break-word;line-height:1.3;font-size:18px}
+.atl-shape .shape-text p{margin:0 0 6px}
+.atl-shape img{width:100%;height:100%;display:block;user-select:none;pointer-events:none}
+.atl-pos-grid{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.atl-pos-grid label{font-size:10px;color:var(--atl-mute);display:flex;align-items:center;gap:3px}
+.atl-pos-grid .atl-input{width:56px;padding:3px 6px;font-size:12px}
+.atl-disabled{opacity:.4;pointer-events:none}

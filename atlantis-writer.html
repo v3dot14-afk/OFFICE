@@ -1,0 +1,1097 @@
+<!doctype html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atlantis Office — Текст</title><style>/* ============ Atlantis Office — общий каркас ============ */
+:root{
+  --atl-blue:#08304a; --atl-teal:#0e7490; --atl-teal-d:#0b5b73; --atl-cyan:#06b6d4;
+  --atl-bg:#e7eef3; --atl-ribbon:#f6f9fb; --atl-line:#d5e1e8; --atl-ink:#1b2a35;
+  --atl-mute:#5f7482; --atl-danger:#b3382c; --atl-ok:#1e7a46;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;font-family:"Segoe UI",Tahoma,system-ui,Arial,sans-serif;font-size:14px;
+  color:var(--atl-ink);background:var(--atl-bg);display:flex;flex-direction:column;overflow:hidden;
+}
+button{font:inherit}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#b8c9d3;border-radius:6px;border:2px solid #eef3f6}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- Шапка ---------- */
+.atl-header{
+  background:linear-gradient(115deg,#072a41 0%,#0a4258 55%,#0e7490 100%);
+  color:#fff;display:flex;align-items:center;gap:10px;padding:0 14px;height:52px;
+  box-shadow:0 2px 10px rgba(4,32,48,.4);z-index:30;flex:0 0 auto;
+}
+.atl-logo{
+  width:34px;height:34px;border-radius:9px;flex:0 0 auto;
+  background:linear-gradient(135deg,#22d3ee,#0e7490 60%,#08304a);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 2px 6px rgba(0,0,0,.35);
+}
+.atl-brand{font-weight:600;font-size:15px;letter-spacing:.2px;line-height:1.05;white-space:nowrap}
+.atl-brand small{display:block;font-size:9.5px;font-weight:400;letter-spacing:2px;text-transform:uppercase;opacity:.72}
+.atl-module-chip{
+  font-size:11px;letter-spacing:.6px;text-transform:uppercase;padding:4px 10px;border-radius:20px;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);white-space:nowrap;
+}
+.atl-filename{
+  font-size:12.5px;color:#d8eef6;background:rgba(255,255,255,.09);
+  padding:5px 12px;border-radius:18px;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.atl-header .spacer{flex:1}
+.atl-header .atl-btn.hdr{
+  background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.28);color:#eaf6fa;
+}
+.atl-header .atl-btn.hdr:hover{background:rgba(255,255,255,.22);color:#fff;border-color:rgba(255,255,255,.5)}
+.atl-header .atl-btn.hdr.primary{background:linear-gradient(180deg,#0e7490,#0a576e);border-color:#1289ab;color:#fff}
+.atl-header .atl-btn.hdr.primary:hover{filter:brightness(1.12)}
+
+/* ---------- Кнопки ---------- */
+.atl-btn{
+  display:inline-flex;align-items:center;gap:7px;border:1px solid var(--atl-line);background:#fff;
+  color:var(--atl-ink);border-radius:7px;padding:6px 12px;font-size:12.5px;cursor:pointer;
+  transition:background .12s,border-color .12s,color .12s;white-space:nowrap;user-select:none;
+}
+.atl-btn:hover{border-color:var(--atl-teal);color:var(--atl-teal-d);background:#f2fafc}
+.atl-btn.primary{background:linear-gradient(180deg,#0e7490,#0b5b73);border-color:#0a4c60;color:#fff}
+.atl-btn.primary:hover{filter:brightness(1.1);color:#fff}
+.atl-btn.danger:hover{border-color:var(--atl-danger);color:var(--atl-danger);background:#fdf1ef}
+.atl-btn:disabled{opacity:.45;cursor:default;pointer-events:none}
+.atl-btn.sm{padding:4px 9px;font-size:12px}
+.atl-select{
+  border:1px solid var(--atl-line);border-radius:7px;background:#fff;color:var(--atl-ink);
+  font-size:12.5px;padding:5px 8px;cursor:pointer;max-width:170px;
+}
+.atl-select:hover{border-color:var(--atl-teal)}
+.atl-input{
+  border:1px solid var(--atl-line);border-radius:7px;padding:5px 9px;font-size:13px;font-family:inherit;
+  color:var(--atl-ink);background:#fff;outline:none;
+}
+.atl-input:focus{border-color:var(--atl-teal);box-shadow:0 0 0 2px rgba(14,116,144,.15)}
+
+/* ---------- Лента ---------- */
+.atl-ribbon{
+  display:flex;align-items:stretch;gap:0;background:var(--atl-ribbon);
+  border-bottom:1px solid var(--atl-line);padding:7px 10px 6px;min-height:66px;
+  overflow-x:auto;overflow-y:hidden;z-index:20;flex:0 0 auto;
+}
+.atl-group{display:flex;flex-direction:column;justify-content:space-between;padding:0 12px;border-right:1px solid var(--atl-line);flex:0 0 auto}
+.atl-group:last-child{border-right:0}
+.atl-group .g-btns{display:flex;align-items:center;gap:4px;min-height:34px}
+.atl-group .g-lbl{font-size:9.5px;color:var(--atl-mute);text-transform:uppercase;letter-spacing:.8px;text-align:center;padding-top:3px;white-space:nowrap}
+.atl-tb{
+  width:30px;height:30px;border:1px solid transparent;background:transparent;border-radius:6px;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--atl-ink);
+  transition:background .1s,border-color .1s;
+}
+.atl-tb:hover{background:#e3f2f7;border-color:var(--atl-line)}
+.atl-tb.on{background:#cdeef5;border-color:var(--atl-teal);color:var(--atl-teal-d)}
+.atl-tb svg{width:16px;height:16px;display:block}
+.atl-tb .glyph{font-size:14px;font-weight:600;line-height:1}
+.atl-tb .glyph.i{font-style:italic;font-family:Georgia,serif}
+.atl-tb .glyph.u{text-decoration:underline}
+.atl-tb .glyph.s{text-decoration:line-through}
+.atl-sep{width:1px;height:26px;background:var(--atl-line);margin:0 6px;flex:0 0 auto}
+.atl-color{width:30px;height:30px;border:1px solid var(--atl-line);border-radius:6px;padding:2px;background:#fff;cursor:pointer}
+.atl-color::-webkit-color-swatch-wrapper{padding:1px}
+.atl-color::-webkit-color-swatch{border:none;border-radius:4px}
+.atl-num{width:58px}
+
+/* ---------- Рабочая область ---------- */
+.atl-work{flex:1;position:relative;overflow:auto;display:flex}
+.atl-empty-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--atl-mute);pointer-events:none}
+
+/* ---------- Статус-бар ---------- */
+.atl-status{
+  background:linear-gradient(180deg,#0b5b73,#0e7490);color:#dff3f8;display:flex;align-items:center;
+  gap:18px;padding:5px 16px;font-size:12px;flex:0 0 auto;z-index:20;min-height:26px;
+}
+.atl-status .st-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.atl-status .st-sep{width:1px;height:14px;background:rgba(255,255,255,.25)}
+.atl-status .spacer{flex:1}
+.atl-status .brand-mark{opacity:.75;font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase}
+
+/* ---------- Тост ---------- */
+.atl-toast{
+  position:fixed;bottom:46px;left:50%;transform:translateX(-50%) translateY(16px);
+  background:#0d2f3d;color:#e8f7fb;padding:10px 20px;border-radius:9px;font-size:13px;
+  opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:200;
+  box-shadow:0 8px 24px rgba(3,30,42,.4);max-width:70vw;text-align:center;
+}
+.atl-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.atl-toast.err{background:#5a1f18;color:#ffe9e5}
+
+/* ---------- Модальное окно ---------- */
+.atl-modal-ov{position:fixed;inset:0;background:rgba(6,30,42,.45);display:none;align-items:center;justify-content:center;z-index:300}
+.atl-modal-ov.show{display:flex}
+.atl-modal{
+  background:#fff;border-radius:12px;box-shadow:0 18px 60px rgba(3,30,42,.45);width:min(430px,92vw);
+  overflow:hidden;animation:atlPop .18s ease-out;
+}
+@keyframes atlPop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+.atl-modal .m-head{padding:14px 18px 10px;font-weight:600;font-size:15px;border-bottom:1px solid var(--atl-line);display:flex;justify-content:space-between;align-items:center}
+.atl-modal .m-body{padding:16px 18px;font-size:13.5px;line-height:1.5}
+.atl-modal .m-foot{padding:12px 18px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--atl-line);background:#f6f9fb}
+.atl-modal .m-close{border:0;background:none;font-size:18px;cursor:pointer;color:var(--atl-mute);line-height:1}
+.atl-modal .m-close:hover{color:var(--atl-danger)}
+
+/* ---------- Печать ---------- */
+@media print{
+  .atl-header,.atl-ribbon,.atl-status,.atl-toast,.atl-modal-ov{display:none!important}
+  body{overflow:visible;background:#fff}
+  .atl-work{overflow:visible;display:block}
+}
+
+/* ---------- Общие потоки файлов ---------- */
+.atl-drop{position:relative}
+.atl-drop-menu{
+  position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--atl-line);
+  border-radius:9px;box-shadow:0 10px 30px rgba(4,32,48,.28);padding:6px;display:none;
+  min-width:210px;z-index:120;
+}
+.atl-drop-menu.show{display:block}
+.atl-drop-menu .dd-title{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--atl-mute);padding:5px 10px 3px}
+.atl-drop-menu button{
+  display:flex;width:100%;align-items:center;gap:9px;border:0;background:none;padding:8px 10px;
+  border-radius:6px;cursor:pointer;font-size:12.5px;color:var(--atl-ink);text-align:left;
+}
+.atl-drop-menu button:hover{background:#eaf6fa;color:var(--atl-teal-d)}
+.atl-drop-menu button .fmt{font-weight:700;color:var(--atl-teal);min-width:38px}
+
+/* ============ Atlantis Office — Текст (DOCX/ODT) ============ */
+.atl-work-word{background:#dfe8ee;background-image:radial-gradient(circle at 1px 1px,#c9d6de 1px,transparent 0);background-size:22px 22px}
+.atl-page-outer{width:100%;display:flex;flex-direction:column;align-items:center;padding:26px 12px 60px}
+.atl-page-scale{transform-origin:top center;transition:transform .15s}
+.atl-page{
+  width:794px;min-height:1123px;background:#fff;padding:100px 96px;
+  box-shadow:0 3px 10px rgba(15,50,70,.18),0 18px 50px rgba(15,50,70,.22);
+  outline:none;font-size:15px;line-height:1.55;color:#1b2a35;
+}
+.atl-page:focus{box-shadow:0 3px 10px rgba(14,116,144,.25),0 18px 50px rgba(14,116,144,.3)}
+.atl-page p{margin:0 0 9px}
+.atl-page h1{font-size:27px;line-height:1.25;margin:0 0 12px;font-weight:700;color:#0b3a52}
+.atl-page h2{font-size:21px;line-height:1.3;margin:14px 0 9px;font-weight:700;color:#0e5566}
+.atl-page li.atl-li, .atl-page p.atl-li{position:relative;padding-left:22px;margin-bottom:7px}
+.atl-page li.atl-li::before{content:"•";position:absolute;left:4px;color:#0e7490;font-weight:700}
+.atl-page ::selection{background:#bfe6ef}
+.atl-page .atl-tab{display:inline-block;width:2.2em}
+.atl-word-meta{display:flex;gap:6px;align-items:center}
+</style></head><body><header class="atl-header"><div class="atl-logo" aria-label="Логотип Atlantis">✦</div><div class="atl-brand">Atlantis<small>Office</small></div><span class="atl-module-chip">Текст</span><span class="atl-filename" id="atl-filename">Без имени</span><div class="spacer"></div><button class="atl-btn hdr" id="btn-new">＋ Новый</button><button class="atl-btn hdr" id="btn-open">↥ Открыть</button><div class="atl-drop"><button class="atl-btn hdr primary" id="btn-save">↧ Сохранить</button><div class="atl-drop-menu" id="save-menu"><div class="dd-title">Формат файла</div><button data-fmt="docx"><span class="fmt">DOCX</span> Сохранить как .docx</button><button data-fmt="odt"><span class="fmt">ODT</span> Сохранить как .odt</button></div></div></header><nav class="atl-ribbon" id="atl-ribbon" aria-label="Панель инструментов"><div class="atl-group"><div class="g-btns"><button class="atl-btn sm" data-act="undo" title="Отменить">↶</button><button class="atl-btn sm" data-act="redo" title="Повторить">↷</button><button class="atl-btn sm" data-act="print" title="Печать">🖨</button></div><div class="g-lbl">Буфер</div></div><div class="atl-group"><div class="g-btns"><select class="atl-select" id="w-font"></select><select class="atl-select" id="w-size"></select><button class="atl-btn sm" data-cmd="bold" title="Полужирный"><b>B</b></button><button class="atl-btn sm" data-cmd="italic" title="Курсив"><i>I</i></button><button class="atl-btn sm" data-cmd="underline" title="Подчёркнутый"><u>U</u></button><input class="atl-color" id="w-color" type="color" value="#1b2a35" title="Цвет текста"><input class="atl-color" id="w-hi" type="color" value="#ffff00" title="Выделение"></div><div class="g-lbl">Шрифт</div></div><div class="atl-group"><div class="g-btns"><select class="atl-select" id="w-block"><option value="p">Обычный</option><option value="h1">Заголовок 1</option><option value="h2">Заголовок 2</option><option value="li">Список</option></select><button class="atl-btn sm" data-act="bullet">• Список</button><button class="atl-btn sm" data-act="clear">Очистить</button></div><div class="g-lbl">Абзац</div></div><div class="atl-group"><div class="g-btns"><button class="atl-btn sm" data-cmd="justifyLeft" title="Слева">☰</button><button class="atl-btn sm" data-cmd="justifyCenter" title="По центру">≡</button><button class="atl-btn sm" data-cmd="justifyRight" title="Справа">☷</button><button class="atl-btn sm" data-cmd="justifyFull" title="По ширине">▤</button></div><div class="g-lbl">Выравнивание</div></div><div class="atl-group"><div class="g-btns"><select id="w-zoom" class="atl-select"><option value="75">75%</option><option value="100" selected>100%</option><option value="125">125%</option><option value="150">150%</option></select></div><div class="g-lbl">Вид</div></div></nav><main class="atl-work atl-work-word"><div class="atl-page-outer"><div class="atl-page-scale"><article id="atl-page" class="atl-page" contenteditable="true" spellcheck="true" aria-label="Текст документа"></article></div></div></main><footer class="atl-status"><span class="st-item" id="st-words">Слов: 0</span><span class="st-item" id="st-chars">Знаков: 0</span><span class="st-item" id="st-pages">Стр.: 1</span><div class="spacer"></div><span class="brand-mark">Atlantis Office · Текст</span></footer><script>/* ============ Atlantis Office — общий движок (без внешних зависимостей) ============ */
+'use strict';
+
+/* ---------- Утилиты ---------- */
+const ATL = (() => {
+  const TE = new TextEncoder(), TD = new TextDecoder();
+  function escXml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]))}
+  function escHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+  function u8(s){return TE.encode(s)}
+  function str(b){return TD.decode(b)}
+  function hexToRgb(h){h=String(h||'').replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return {r:(n>>16)&255,g:(n>>8)&255,b:n&255}}
+  function rgbToHex(r,g,b){const p=v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0');return '#'+p(r)+p(g)+p(b)}
+  function normColor(c){ // приводит css-цвет к #rrggbb
+    if(!c) return '';
+    if(/^#[0-9a-fA-F]{6}$/.test(c)) return c.toLowerCase();
+    if(/^#[0-9a-fA-F]{3}$/.test(c)) return rgbToHex(...('0x'+c.slice(1)).toString(16).padStart(6,'0').match(/../g).map(x=>parseInt(x,16)));
+    const m=String(c).match(/rgba?\(([^)]+)\)/);
+    if(m){const p=m[1].split(',').map(x=>parseFloat(x));return rgbToHex(p[0],p[1],p[2])}
+    return '';
+  }
+  function fmtBytes(n){if(n<1024)return n+' Б';if(n<1048576)return (n/1024).toFixed(1)+' КБ';return (n/1048576).toFixed(2)+' МБ'}
+  function debounce(fn,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}}
+  function uid(p){return (p||'id')+Math.random().toString(36).slice(2,9)}
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+  return {escXml,escHtml,u8,str,hexToRgb,rgbToHex,normColor,fmtBytes,debounce,uid,clamp,TE,TD};
+})();
+
+function atl$ (s,r){return (r||document).querySelector(s)}
+function atl$$ (s,r){return Array.from((r||document).querySelectorAll(s))}
+function atlEl(html){const t=document.createElement('template');t.innerHTML=String(html).trim();return t.content.firstElementChild}
+
+/* ---------- Тосты ---------- */
+let _atlToastTimer=null;
+function atlToast(msg,isErr){
+  let t=atl$('#atl-toast');
+  if(!t){t=atlEl('<div class="atl-toast" id="atl-toast"></div>');document.body.appendChild(t)}
+  t.textContent=msg;t.classList.toggle('err',!!isErr);t.classList.add('show');
+  clearTimeout(_atlToastTimer);_atlToastTimer=setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+/* ---------- Модалка ---------- */
+function atlModal({title,body,buttons}){
+  const ov=atlEl('<div class="atl-modal-ov"><div class="atl-modal">'+
+    '<div class="m-head"><span></span><button class="m-close" title="Закрыть">×</button></div>'+
+    '<div class="m-body"></div><div class="m-foot"></div></div></div>');
+  ov.querySelector('.m-head span').textContent=title;
+  const bd=ov.querySelector('.m-body');
+  if(typeof body==='string')bd.innerHTML=body;else bd.appendChild(body);
+  const ft=ov.querySelector('.m-foot');
+  (buttons||[{label:'Закрыть'}]).forEach(b=>{
+    const btn=atlEl('<button class="atl-btn'+(b.primary?' primary':'')+'"></button>');
+    btn.textContent=b.label;
+    btn.onclick=()=>{if(b.onClick)b.onClick();if(b.keep!==true)close()};
+    ft.appendChild(btn);
+  });
+  ov.querySelector('.m-close').onclick=close;
+  ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});
+  document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('show'));
+  function close(){ov.classList.remove('show');setTimeout(()=>ov.remove(),160)}
+  return {el:ov,close};
+}
+
+/* ---------- Файлы ---------- */
+function atlDownload(name,data){
+  const blob=data instanceof Blob?data:new Blob([data],{type:'application/octet-stream'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
+}
+function atlPickFile(accept,multiple){
+  return new Promise(res=>{
+    const i=document.createElement('input');i.type='file';i.accept=accept||'';if(multiple)i.multiple=true;
+    i.onchange=()=>res(multiple?Array.from(i.files):i.files[0]||null);
+    i.click();
+  });
+}
+async function atlReadBytes(file){return new Uint8Array(await file.arrayBuffer())}
+
+/* ---------- ZIP (Deflate через встроенные CompressionStream/DecompressionStream) ---------- */
+const ATLZip=(()=>{
+  const T=new Int32Array(256);
+  for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);T[n]=c}
+  function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+  async function deflateRaw(b){
+    const cs=new CompressionStream('deflate-raw');
+    const s=new Blob([b]).stream().pipeThrough(cs);
+    return new Uint8Array(await new Response(s).arrayBuffer());
+  }
+  async function inflateRaw(b){
+    const ds=new DecompressionStream('deflate-raw');
+    const s=new Blob([b]).stream().pipeThrough(ds);
+    return new Uint8Array(await new Response(s).arrayBuffer());
+  }
+  const u16=v=>new Uint8Array([v&255,(v>>8)&255]);
+  const u32=v=>new Uint8Array([v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255]);
+  async function write(files){ // [{name,data:Uint8Array,store?:bool}] — порядок сохраняется
+    const out=[],central=[];let offset=0;
+    for(const f of files){
+      const name=ATL.u8(f.name);let data=f.data,method=0;
+      if(!f.store){
+        try{const c=await deflateRaw(data);if(c.length<data.length){data=c;method=8}}catch(e){data=f.data;method=0}
+      }
+      const crc=crc32(f.data);
+      [u32(0x04034b50),u16(20),u16(0x0800),u16(method),u16(0),u16(0),u32(crc),u32(data.length),u32(f.data.length),u16(name.length),u16(0),name,data]
+        .forEach(x=>out.push(x));
+      central.push({name,method,crc,size:f.data.length,csize:data.length,offset});
+      offset+=30+name.length+data.length;
+    }
+    const cdStart=offset;let cdSize=0;
+    for(const c of central){
+      [u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(c.method),u16(0),u16(0),u32(c.crc),u32(c.csize),u32(c.size),
+       u16(c.name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(c.offset),c.name].forEach(x=>out.push(x));
+      cdSize+=46+c.name.length;
+    }
+    [u32(0x06054b50),u16(0),u16(0),u16(central.length),u16(central.length),u32(cdSize),u32(cdStart),u16(0)]
+      .forEach(x=>out.push(x));
+    let total=0;out.forEach(x=>total+=x.length);
+    const res=new Uint8Array(total);let p=0;for(const x of out){res.set(x,p);p+=x.length}
+    return res;
+  }
+  async function read(bytes){
+    const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    let eo=-1;
+    for(let i=bytes.length-22;i>=0&&i>=bytes.length-22-65536;i--){if(dv.getUint32(i,true)===0x06054b50){eo=i;break}}
+    if(eo<0)throw new Error('Не найдена структура ZIP (EOCD)');
+    const count=dv.getUint16(eo+10,true),cdOff=dv.getUint32(eo+16,true);
+    const files=new Map();let p=cdOff;
+    for(let k=0;k<count;k++){
+      if(dv.getUint32(p,true)!==0x02014b50)break;
+      const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nlen=dv.getUint16(p+28,true),
+            elen=dv.getUint16(p+30,true),clen=dv.getUint16(p+32,true),loff=dv.getUint32(p+42,true);
+      const name=ATL.TD.decode(bytes.subarray(p+46,p+46+nlen));
+      p+=46+nlen+elen+clen;
+      const lnlen=dv.getUint16(loff+26,true),lexlen=dv.getUint16(loff+28,true);
+      const start=loff+30+lnlen+lexlen;
+      let data=bytes.subarray(start,start+csize);
+      if(method===8)data=await inflateRaw(data);
+      else if(method!==0)throw new Error('Неподдерживаемый метод сжатия ZIP: '+method);
+      files.set(name,data);
+    }
+    return files;
+  }
+  return {write,read,crc32};
+})();
+
+/* ---------- XML-парсер (DOMParser есть во всех браузерах) ---------- */
+function atlXmlParse(xmlText){
+  const doc=new DOMParser().parseFromString(xmlText,'application/xml');
+  if(doc.getElementsByTagName('parsererror').length)throw new Error('Ошибка разбора XML');
+  return doc;
+}
+function atlXmlText(el){return el?el.textContent:''}
+
+/* ---------- Перетаскивание файлов в окно ---------- */
+function atlDnD(onFiles){
+  ['dragover','dragenter'].forEach(ev=>window.addEventListener(ev,e=>{e.preventDefault()}));
+  window.addEventListener('drop',async e=>{
+    e.preventDefault();
+    if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length){
+      const f=Array.from(e.dataTransfer.files)[0];
+      onFiles(f);
+    }
+  });
+}
+
+/* ---------- Горячие клавиши ---------- */
+function atlKeys(map){ // map: {'Ctrl+S':fn,...}
+  document.addEventListener('keydown',e=>{
+    const k=[e.ctrlKey||e.metaKey?'Ctrl':'',e.shiftKey?'Shift':'',e.altKey?'Alt':'',e.key.length===1?e.key.toLowerCase():e.key].filter(Boolean).join('+');
+    const fn=map[k]||Object.entries(map).find(([key])=>key.toLowerCase()===k.toLowerCase())?.[1];
+    if(fn){e.preventDefault();fn(e)}
+  });
+}
+
+/* ============ Atlantis Office — Текст: DOCX + ODT ============ */
+(function(){
+'use strict';
+const W = (()=>{
+
+/* ---------- Модель ---------- */
+const FONTS=['Segoe UI','Arial','Calibri','Times New Roman','Courier New','Georgia','Verdana','Tahoma'];
+const SIZES=[8,9,10,11,12,14,16,18,22,28,36];
+const DEF_SIZE=11;
+
+let model=[];
+let fileName='Без имени';
+let fileExt=null;        // 'docx' | 'odt' | null
+let dirty=false;
+let pendingBlock=null;   // стиль абзаца для кнопки «Обычный/Заголовок»
+
+function R(t,ex){return Object.assign({t:t||'',b:0,i:0,u:0,s:0,color:'',size:0,font:'',hi:''},ex||{})}
+function emptyBlock(type){return {type:type||'p',align:'left',size:0,runs:[R('')]}}
+
+function sampleModel(){
+  return [
+    {type:'h1',align:'left',size:0,runs:[R('Atlantis Office — Текст')]},
+    {type:'p',align:'left',size:0,runs:[R('Это автономный редактор документов из состава компактного офисного пакета Atlantis Office. Он открывает и сохраняет файлы '),R('DOCX',{b:1}),R(' и '),R('ODT',{i:1}),R(' без единой внешней зависимости: форматы — это ZIP-контейнеры с XML, а весь код работает прямо в браузере.')]},
+    {type:'h2',align:'left',size:0,runs:[R('Что умеет редактор')]},
+    {type:'li',align:'left',size:0,runs:[R('Полужирный, курсив, подчёркнутый и зачёркнутый текст, цвет и выделение')]},
+    {type:'li',align:'left',size:0,runs:[R('Заголовки двух уровней, выравнивание абзацев, маркированный список')]},
+    {type:'li',align:'left',size:0,runs:[R('Собственный ZIP-движок: сжатие Deflate через CompressionStream браузера')]},
+    {type:'li',align:'left',size:0,runs:[R('Файл можно просто перетащить в окно')]},
+    {type:'p',align:'left',size:0,runs:[R('')]},
+    {type:'p',align:'center',size:0,runs:[R('Ctrl+S — сохранить',{b:1}),R('  ·  Ctrl+O — открыть  ·  Ctrl+P — печать')]},
+    {type:'p',align:'left',size:0,runs:[R('Попробуйте выделить этот текст и изменить начертание на ленте — как и в Atlantis Word Processor, здесь ничего лишнего, только документ.')]},
+  ];
+}
+
+/* ---------- Модель ↔ DOM ---------- */
+function runToEl(r){
+  const s=document.createElement('span');
+  if(r.b)s.style.fontWeight='700';
+  if(r.i)s.style.fontStyle='italic';
+  const dec=[]; if(r.u)dec.push('underline'); if(r.s)dec.push('line-through');
+  if(dec.length)s.style.textDecorationLine=dec.join(' ');
+  if(r.color)s.style.color=r.color;
+  if(r.hi)s.style.backgroundColor=r.hi;
+  const sz=r.size||0;
+  s.style.fontSize=(sz?sz:DEF_SIZE)+'pt';
+  if(r.font)s.style.fontFamily=r.font;
+  s.textContent=r.t;
+  return s;
+}
+function blockToEl(b){
+  const el=document.createElement(b.type==='h1'?'h1':b.type==='h2'?'h2':'p');
+  if(b.type==='li')el.classList.add('atl-li');
+  if(b.align&&b.align!=='left')el.style.textAlign=b.align;
+  if(b.size)el.style.fontSize=b.size+'pt';
+  if(!b.runs.length||!b.runs.some(r=>r.t)){el.appendChild(document.createElement('br'));return el}
+  b.runs.forEach(r=>el.appendChild(runToEl(r)));
+  return el;
+}
+function render(){
+  const page=atl$('#atl-page');
+  page.innerHTML='';
+  model.forEach(b=>page.appendChild(blockToEl(b)));
+  markDirty(false);
+  updateStatus();
+}
+
+function runKey(r){return [r.b,r.i,r.u,r.s,r.color,r.size,r.font,r.hi].join('|')}
+function domRuns(el,block){
+  const out=[];
+  const push=(text,st)=>{
+    if(!text)return;
+    const last=out[out.length-1];
+    const key=[st.b,st.i,st.u,st.s,st.color,st.size,st.font,st.hi].join('|');
+    if(last&&last._key===key){last.t+=text}
+    else out.push(Object.assign(R(text),st,{_key:key}));
+  };
+  const walk=(node,st)=>{
+    for(const n of node.childNodes){
+      if(n.nodeType===3){push(n.nodeValue,st)}
+      else if(n.nodeType===1){
+        if(n.localName==='br'){push('\n',st);continue}
+        const ns=Object.assign({},st);
+        applyDomStyle(n,ns,block);
+        walk(n,ns);
+      }
+    }
+  };
+  walk(el,{b:0,i:0,u:0,s:0,color:'',size:0,font:'',hi:''});
+  out.forEach(r=>delete r._key);
+  if(!out.length)out.push(R(''));
+  return out;
+}
+function applyDomStyle(el,st,block){
+  const tag=(el.localName||'').toLowerCase();
+  if(tag==='b'||tag==='strong')st.b=1;
+  if(tag==='i'||tag==='em')st.i=1;
+  if(tag==='u')st.u=1;
+  if(tag==='s'||tag==='strike'||tag==='del')st.s=1;
+  const cs=el.style||{};
+  if(cs.fontWeight&&(cs.fontWeight==='bold'||parseFloat(cs.fontWeight)>=600))st.b=1;
+  if(cs.fontStyle==='italic')st.i=1;
+  if(cs.textDecorationLine){
+    if(cs.textDecorationLine.includes('underline'))st.u=1;
+    if(cs.textDecorationLine.includes('line-through'))st.s=1;
+  }
+  if(cs.color)st.color=ATL.normColor(cs.color);
+  if(cs.backgroundColor)st.hi=ATL.normColor(cs.backgroundColor);
+  if(cs.fontSize)st.size=pxToPt(parseFloat(cs.fontSize));
+  if(cs.fontFamily)st.font=String(cs.fontFamily).replace(/["']/g,'').split(',')[0].trim();
+  if(tag==='font'){
+    const sz=el.getAttribute('size');
+    if(sz&&!st.size){const map={'1':8,'2':10,'3':12,'4':14,'5':18,'6':24,'7':36};st.size=map[sz]||0}
+    const c=el.getAttribute('color'); if(c&&!st.color)st.color=ATL.normColor(c);
+    const f=el.getAttribute('face'); if(f&&!st.font)st.font=f;
+  }
+}
+function pxToPt(px){return Math.round(px*72/96*100)/100}
+function blockFromEl(el){
+  const tag=(el.localName||'').toLowerCase();
+  const b=emptyBlock(tag==='h1'?'h1':tag==='h2'?'h2':(tag==='li'||el.classList.contains('atl-li')?'li':'p'));
+  const al=(el.style&&el.style.textAlign)||'';
+  if(al==='center'||al==='right'||al==='justify')b.align=al;
+  if(el.style&&el.style.fontSize)b.size=pxToPt(parseFloat(el.style.fontSize));
+  b.runs=domRuns(el,b);
+  return b;
+}
+function domToModel(){
+  const page=atl$('#atl-page');
+  model=[];
+  const consume=(el)=>{
+    if((el.localName||'').toLowerCase()==='ul'||(el.localName||'').toLowerCase()==='ol'){
+      Array.from(el.children).forEach(li=>{if((li.localName||'').toLowerCase()==='li'){model.push(blockFromEl(li));model[model.length-1].type='li'}});
+      return;
+    }
+    const tag=(el.localName||'').toLowerCase();
+    if(['p','h1','h2','div','li'].includes(tag))model.push(blockFromEl(el));
+  };
+  Array.from(page.children).forEach(consume);
+  if(!model.length)model=[emptyBlock('p')];
+  markDirty(true);
+  updateStatus();
+}
+
+/* ---------- Статус ---------- */
+function docText(){return model.map(b=>b.runs.map(r=>r.t).join('')).join('\n')}
+function updateStatus(){
+  const t=docText();
+  const words=t.split(/\s+/).filter(Boolean).length;
+  const pages=Math.max(1,Math.ceil(words/420));
+  atl$('#st-words').textContent='Слов: '+words;
+  atl$('#st-chars').textContent='Знаков: '+t.length;
+  atl$('#st-pages').textContent='Стр.: '+pages;
+}
+
+/* ---------- Панель инструментов ---------- */
+function focusPage(){const p=atl$('#atl-page');if(!p.contains(window.getSelection().anchorNode))p.focus()}
+function exec(cmd,val){focusPage();try{document.execCommand(cmd,false,val||null)}catch(e){}}
+function wrapSelection(style){
+  const sel=window.getSelection();
+  if(!sel.rangeCount)return false;
+  const r=sel.getRangeAt(0);
+  if(!atl$('#atl-page').contains(r.commonAncestorContainer))return false;
+  if(r.collapsed)return false;
+  const span=document.createElement('span');
+  Object.assign(span.style,style);
+  try{r.surroundContents(span)}
+  catch(e){try{const frag=r.extractContents();span.appendChild(frag);r.insertNode(span)}catch(e2){return false}}
+  sel.removeAllRanges();sel.addRange(r);
+  return true;
+}
+function applyBlock(tag){
+  const sel=window.getSelection();
+  if(!sel.rangeCount)return;
+  let el=sel.anchorNode;
+  if(el.nodeType===3)el=el.parentElement;
+  const page=atl$('#atl-page');
+  while(el&&el!==page&&!['P','H1','H2','LI'].includes(el.tagName))el=el.parentElement;
+  if(!el||el===page)return;
+  const cur=(el.tagName==='H1'&&tag==='h1')||(el.tagName==='H2'&&tag==='h2')||((el.tagName==='LI'||el.classList.contains('atl-li'))&&tag==='li');
+  const target=cur?'p':tag;
+  if(target==='li'){
+    el.classList.add('atl-li');
+    el.style.textAlign=el.style.textAlign||'left';
+    domToModel();return;
+  }
+  el.classList.remove('atl-li');
+  const neu=document.createElement(target);
+  if(el.style.textAlign)neu.style.textAlign=el.style.textAlign;
+  if(el.style.fontSize)neu.style.fontSize=el.style.fontSize;
+  while(el.firstChild)neu.appendChild(el.firstChild);
+  el.replaceWith(neu);
+  const r=document.createRange();r.setStart(neu,0);r.collapse(true);
+  sel.removeAllRanges();sel.addRange(r);
+  neu.focus();
+  domToModel();
+}
+function toggleBullet(){applyBlock('li')}
+
+function setFontSize(pt){
+  const sel=window.getSelection();
+  if(!sel.rangeCount)return;
+  const r=sel.getRangeAt(0);
+  if(!atl$('#atl-page').contains(r.commonAncestorContainer))return;
+  if(r.collapsed){
+    // применяем к текущему абзацу
+    let el=sel.anchorNode; if(el&&el.nodeType===3)el=el.parentElement;
+    while(el&&el!==atl$('#atl-page')&&!['P','H1','H2'].includes(el.tagName))el=el.parentElement;
+    if(el&&el!==atl$('#atl-page')){el.style.fontSize=pt+'pt';domToModel()}
+    return;
+  }
+  wrapSelection({fontSize:pt+'pt'});
+  domToModel();
+}
+function setFontName(f){exec('fontName',f);domToModel()}
+function setColor(c){wrapSelection({color:c});domToModel()}
+function setHi(c){wrapSelection({backgroundColor:c});domToModel()}
+function clearFormat(){exec('removeFormat');domToModel()}
+
+function updateToolbar(){
+  try{
+    atl$$('#atl-ribbon [data-cmd]').forEach(b=>{
+      const cmd=b.getAttribute('data-cmd');
+      if(['bold','italic','underline','strikeThrough'].includes(cmd)){
+        let on=false;try{on=document.queryCommandState(cmd)}catch(e){}
+        b.classList.toggle('on',!!on);
+      }
+    });
+  }catch(e){}
+  const sel=window.getSelection();
+  if(sel&&sel.rangeCount){
+    let el=sel.anchorNode; if(el&&el.nodeType===3)el=el.parentElement;
+    const page=atl$('#atl-page');
+    while(el&&el!==page&&!['P','H1','H2','LI'].includes(el.tagName))el=el.parentElement;
+    const bs=atl$('#w-block');
+    if(bs&&el&&el!==page){
+      const tag=el.tagName;
+      bs.value=tag==='H1'?'h1':tag==='H2'?'h2':((tag==='LI'||el.classList.contains('atl-li'))?'li':'p');
+    }
+  }
+}
+
+/* ---------- DOCX ---------- */
+function docxRunContent(t){
+  let buf='';const out=[];
+  for(const ch of t){
+    if(ch==='\n'||ch==='\t'){
+      if(buf){out.push('<w:t xml:space="preserve">'+ATL.escXml(buf)+'</w:t>');buf=''}
+      out.push(ch==='\n'?'<w:br/>':'<w:tab/>');
+    }else buf+=ch;
+  }
+  if(buf)out.push('<w:t xml:space="preserve">'+ATL.escXml(buf)+'</w:t>');
+  return out.join('');
+}
+function docxRun(r){
+  const pr=[];
+  if(r.b)pr.push('<w:b/>');
+  if(r.i)pr.push('<w:i/>');
+  if(r.u)pr.push('<w:u w:val="single"/>');
+  if(r.s)pr.push('<w:strike/>');
+  if(r.font)pr.push('<w:rFonts w:ascii="'+ATL.escXml(r.font)+'" w:hAnsi="'+ATL.escXml(r.font)+'" w:cs="'+ATL.escXml(r.font)+'"/>');
+  const sz=r.size||DEF_SIZE;
+  pr.push('<w:sz w:val="'+Math.round(sz*2)+'"/><w:szCs w:val="'+Math.round(sz*2)+'"/>');
+  if(r.color)pr.push('<w:color w:val="'+r.color.replace('#','')+'"/>');
+  if(r.hi)pr.push('<w:shd w:val="clear" w:color="auto" w:fill="'+r.hi.replace('#','')+'"/>');
+  return '<w:r>'+(pr.length?'<w:rPr>'+pr.join('')+'</w:rPr>':'')+docxRunContent(r.t)+'</w:r>';
+}
+function docxBlock(b){
+  const pPr=[];
+  if(b.type==='h1')pPr.push('<w:pStyle w:val="Heading1"/>');
+  else if(b.type==='h2')pPr.push('<w:pStyle w:val="Heading2"/>');
+  const al=(b.align||'left').replace('justify','both');
+  if(al!=='left')pPr.push('<w:jc w:val="'+al+'"/>');
+  if(b.size&&b.size!==DEF_SIZE)pPr.push('<w:spacing w:after="120"/>');
+  let inner='';
+  if(b.type==='li')inner+='<w:r><w:t xml:space="preserve">• </w:t></w:r>';
+  inner+=b.runs.map(docxRun).join('');
+  return '<w:p>'+(pPr.length?'<w:pPr>'+pPr.join('')+'</w:pPr>':'')+inner+'</w:p>';
+}
+const DOCX_STYLES='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
++'<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
++'<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Segoe UI" w:hAnsi="Segoe UI"/><w:sz w:val="'+(DEF_SIZE*2)+'"/><w:szCs w:val="'+(DEF_SIZE*2)+'"/></w:rPr></w:rPrDefault>'
++'<w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'
++'<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>'
++'<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:color w:val="0B3A52"/><w:sz w:val="54"/><w:szCs w:val="54"/></w:rPr></w:style>'
++'<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="200" w:after="100"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:color w:val="0E5566"/><w:sz w:val="42"/><w:szCs w:val="42"/></w:rPr></w:style>'
++'</w:styles>';
+const DOCX_CONTENT_TYPES='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
++'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
++'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
++'<Default Extension="xml" ContentType="application/xml"/>'
++'<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
++'<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'
++'</Types>';
+const DOCX_RELS='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
++'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
++'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>'
++'</Relationships>';
+const DOCX_DOC_RELS='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
++'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
++'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
++'</Relationships>';
+
+function buildDocx(mdl){
+  const xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+   +'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>'
+   +mdl.map(docxBlock).join('')
+   +'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>'
+   +'</w:body></w:document>';
+  return [
+    {name:'[Content_Types].xml',data:ATL.u8(DOCX_CONTENT_TYPES)},
+    {name:'_rels/.rels',data:ATL.u8(DOCX_RELS)},
+    {name:'word/document.xml',data:ATL.u8(xml)},
+    {name:'word/_rels/document.xml.rels',data:ATL.u8(DOCX_DOC_RELS)},
+    {name:'word/styles.xml',data:ATL.u8(DOCX_STYLES)},
+  ];
+}
+
+function parseDocx(files){
+  const doc=atlXmlParse(ATL.str(files.get('word/document.xml')));
+  const body=byLocal(doc,'body')[0]||doc.documentElement;
+  const mdl=[];
+  const HL={yellow:'#ffff00',green:'#00ff00',cyan:'#00ffff',magenta:'#ff00ff',blue:'#0000ff',red:'#ff0000',darkblue:'#00008b',darkcyan:'#008b8b',darkred:'#8b0000',darkyellow:'#8b8b00',darkgray:'#a9a9a9',lightgray:'#d3d3d3',black:'#000000',white:'#ffffff'};
+  const paraFromEl=(p)=>{
+    const b=emptyBlock('p');
+    const pPr=kidsLocal(p,'pPr')[0];
+    let isLi=false,align='left';
+    if(pPr){
+      const st=kidsLocal(pPr,'pStyle')[0]; if(st){const v=st.getAttribute('w:val')||'';if(v==='Heading1')b.type='h1';else if(v==='Heading2')b.type='h2'}
+      const jc=kidsLocal(pPr,'jc')[0]; if(jc){const v=jc.getAttribute('w:val')||'';if(['center','right','both'].includes(v))align=v==='both'?'justify':v}
+      if(kidsLocal(pPr,'numPr').length)isLi=true;
+    }
+    b.align=align;
+    if(isLi)b.type='li';
+    // runs
+    const runs=[];
+    byLocal(p,'r').forEach(r=>{
+      const st={b:0,i:0,u:0,s:0,color:'',size:0,font:'',hi:''};
+      const rPr=kidsLocal(r,'rPr')[0];
+      if(rPr){
+        if(kidsLocal(rPr,'b').length)st.b=1;
+        if(kidsLocal(rPr,'i').length)st.i=1;
+        const u=kidsLocal(rPr,'u')[0]; if(u){const v=u.getAttribute('w:val');if(!v||v==='single'||v==='1')st.u=1}
+        if(kidsLocal(rPr,'strike').length)st.s=1;
+        const sz=kidsLocal(rPr,'sz')[0]; if(sz)st.size=parseFloat(sz.getAttribute('w:val'))/2;
+        const col=kidsLocal(rPr,'color')[0]; if(col){const v=col.getAttribute('w:val');if(v&&v!=='auto')st.color='#'+v.toLowerCase()}
+        const rf=kidsLocal(rPr,'rFonts')[0]; if(rf){const f=rf.getAttribute('w:ascii');if(f)st.font=f}
+        const hl=kidsLocal(rPr,'highlight')[0]; if(hl){const v=hl.getAttribute('w:val');if(v&&HL[v])st.hi=HL[v]}
+      }
+      let t='';
+      const walk=(n)=>{
+        for(const c of n.childNodes){
+          if(c.nodeType===3||c.nodeType===4)t+=c.nodeValue;
+          else if(c.nodeType===1){
+            if(c.localName==='t')t+=c.textContent;
+            else if(c.localName==='tab')t+='\t';
+            else if(c.localName==='br'||c.localName==='cr')t+='\n';
+            else walk(c);
+          }
+        }
+      };
+      walk(r);
+      if(t)runs.push(R(t,st));
+    });
+    if(!runs.length)runs.push(R(''));
+    // склеиваем соседние одинаковые фрагменты
+    b.runs=[];
+    runs.forEach(r=>{
+      const key=runKey(r);const last=b.runs[b.runs.length-1];
+      if(last&&runKey(last)===key)last.t+=r.t;else b.runs.push(r);
+    });
+    if(!b.runs.length)b.runs.push(R(''));
+    return b;
+  };
+  byLocal(body,'p').forEach(p=>mdl.push(paraFromEl(p)));
+  if(!mdl.length)mdl.push(emptyBlock('p'));
+  return mdl;
+}
+
+/* ---------- ODT ---------- */
+const ODT_NS='xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"';
+const ODT_STYLES='<?xml version="1.0" encoding="UTF-8"?>'
++'<office:document-styles '+ODT_NS+' office:version="1.2"><office:font-face-decls>'
++'<style:font-face style:name="Segoe UI" svg:font-family="Segoe UI"/>'
++'</office:font-face-decls><office:styles>'
++'<style:default-style style:family="paragraph"><style:paragraph-properties fo:orphans="2" fo:widows="2" fo:hyphenate="false"/><style:text-properties style:font-name="Segoe UI" fo:font-size="11pt" fo:language="ru" fo:country="RU"/></style:default-style>'
++'<style:style style:name="Standard" style:family="paragraph" style:class="text"/>'
++'<style:style style:name="Heading_20_1" style:display-name="Heading 1" style:family="paragraph" style:parent-style-name="Standard" style:next-style-name="Standard"><style:paragraph-properties fo:margin-top="0.42cm" fo:margin-bottom="0.21cm"/><style:text-properties fo:font-size="20pt" fo:font-weight="bold"/></style:style>'
++'<style:style style:name="Heading_20_2" style:display-name="Heading 2" style:family="paragraph" style:parent-style-name="Standard" style:next-style-name="Standard"><style:paragraph-properties fo:margin-top="0.3cm" fo:margin-bottom="0.15cm"/><style:text-properties fo:font-size="14pt" fo:font-weight="bold"/></style:style>'
++'<style:style style:name="P_bullet" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:margin-left="0.65cm" fo:text-indent="-0.4cm"/></style:style>'
++'</office:styles><office:automatic-styles>'
++'<style:page-layout style:name="pm1"><style:page-layout-properties fo:page-width="21.001cm" fo:page-height="29.7cm" fo:margin-top="2cm" fo:margin-bottom="2cm" fo:margin-left="2cm" fo:margin-right="2cm" style:print-orientation="portrait"/></style:page-layout>'
++'</office:automatic-styles><office:master-styles><style:master-page style:name="Standard" style:page-layout-name="pm1"/></office:master-styles>'
++'</office:document-styles>';
+const ODT_MANIFEST='<?xml version="1.0" encoding="UTF-8"?>'
++'<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2">'
++'<manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.text" manifest:version="1.2"/>'
++'<manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/>'
++'<manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/>'
++'</manifest:manifest>';
+
+function buildOdt(mdl){
+  const textStyles=new Map(), paraStyles=new Map();
+  let tN=0,pN=0;
+  function textStyleId(r){
+    const key=[r.b,r.i,r.u,r.s,r.color,r.size||0,r.font,r.hi].join('|');
+    if(textStyles.has(key))return textStyles.get(key);
+    const name='T'+(++tN);
+    const p=[];
+    if(r.b)p.push('fo:font-weight="bold"');
+    if(r.i)p.push('fo:font-style="italic"');
+    if(r.u)p.push('style:text-underline-style="solid"');
+    if(r.s)p.push('style:text-line-through-style="solid"');
+    if(r.color)p.push('fo:color="'+r.color+'"');
+    if(r.hi)p.push('fo:background-color="'+r.hi+'"');
+    if(r.font)p.push('style:font-name="'+ATL.escXml(r.font)+'"');
+    if(r.size&&r.size!==DEF_SIZE)p.push('fo:font-size="'+r.size+'pt"');
+    textStyles.set(key,{name,props:p.join(' ')});
+    return name;
+  }
+  function paraStyleId(b){
+    const key=(b.align||'left')+'|'+(b.size||0);
+    if(paraStyles.has(key))return paraStyles.get(key);
+    const name='P'+(++pN);
+    const p=[];
+    const al=b.align||'left';
+    if(al!=='left')p.push('fo:text-align="'+(al==='justify'?'justify':al)+'"');
+    if(b.size)p.push('fo:font-size="'+b.size+'pt"');
+    paraStyles.set(key,{name,props:p.join(' '),parent:b.type==='li'?'P_bullet':'Standard'});
+    return name;
+  }
+  function spanXml(r){
+    const content=odtEscaped(r.t);
+    const name=textStyleId(r);
+    return '<text:span text:style-name="'+name+'">'+content+'</text:span>';
+  }
+  function odtEscaped(t){
+    let buf='';const out=[];
+    for(const ch of t){
+      if(ch==='\n'||ch==='\t'){
+        if(buf){out.push(ATL.escXml(buf));buf=''}
+        out.push(ch==='\n'?'<text:line-break/>':'<text:tab/>');
+      }else buf+=ch;
+    }
+    if(buf)out.push(ATL.escXml(buf));
+    return out.join('');
+  }
+  function blockXml(b){
+    const runs=b.runs.map(spanXml).join('');
+    if(b.type==='li'){
+      return '<text:list text:style-name="L_bullet"><text:list-item><text:p text:style-name="P_bullet">'+runs+'</text:p></text:list-item></text:list>';
+    }
+    if(b.type==='h1'||b.type==='h2'){
+      const st=b.type==='h1'?'Heading_20_1':'Heading_20_2';
+      const lvl=b.type==='h1'?'1':'2';
+      return '<text:h text:style-name="'+st+'" text:outline-level="'+lvl+'">'+runs+'</text:h>';
+    }
+    const st=paraStyleId(b);
+    return '<text:p text:style-name="'+st+'">'+runs+'</text:p>';
+  }
+  let auto='';
+  paraStyles.forEach(v=>{
+    auto+='<style:style style:name="'+v.name+'" style:family="paragraph" style:parent-style-name="'+v.parent+'">'+(v.props?'<style:paragraph-properties '+v.props+'/>':'')+'</style:style>';
+  });
+  textStyles.forEach(v=>{
+    auto+='<style:style style:name="'+v.name+'" style:family="text">'+(v.props?'<style:text-properties '+v.props+'/>':'')+'</style:style>';
+  });
+  const xml='<?xml version="1.0" encoding="UTF-8"?>'
+   +'<office:document-content '+ODT_NS+' office:version="1.2">'
+   +'<office:automatic-styles>'
+   +'<text:list-style style:name="L_bullet"><text:list-level-style-bullet text:level="1" text:bullet-char="•"><style:list-level-properties text:space-before="0.45cm" text:min-label-width="0.4cm"/></text:list-level-style-bullet></text:list-style>'
+   +auto+'</office:automatic-styles>'
+   +'<office:body><office:text>'+mdl.map(blockXml).join('')+'</office:text></office:body></office:document-content>';
+  return [
+    {name:'mimetype',data:ATL.u8('application/vnd.oasis.opendocument.text'),store:true},
+    {name:'META-INF/manifest.xml',data:ATL.u8(ODT_MANIFEST)},
+    {name:'content.xml',data:ATL.u8(xml)},
+    {name:'styles.xml',data:ATL.u8(ODT_STYLES)},
+  ];
+}
+
+function parseLength(v){
+  if(!v)return 0;
+  const m=String(v).match(/^([\d.]+)\s*(pt|cm|mm|in|px)?$/);
+  if(!m)return 0;
+  const n=parseFloat(m[1]);const u=m[2]||'pt';
+  return n*(u==='cm'?28.3465:u==='mm'?2.83465:u==='in'?72:u==='px'?0.75:1);
+}
+function parseOdt(files){
+  const content=atlXmlParse(ATL.str(files.get('content.xml')));
+  let stylesDoc=null;
+  try{stylesDoc=atlXmlParse(ATL.str(files.get('styles.xml')))}catch(e){}
+  // карта стилей: имя -> {parent, textProps, paraProps}
+  const smap={};
+  const collect=(doc)=>{
+    if(!doc)return;
+    byLocal(doc,'style').forEach(st=>{
+      const nm=st.getAttribute('style:name');if(!nm)return;
+      const rec={parent:st.getAttribute('style:parent-style-name')||'',text:{},para:{}};
+      const tp=kidsLocal(st,'text-properties')[0];
+      if(tp){const o={};for(const a of tp.attributes){
+        if(a.localName==='font-weight')o.b=a.value;
+        if(a.localName==='font-style')o.i=a.value;
+        if(a.localName==='color')o.color=a.value;
+        if(a.localName==='font-size')o.size=parseLength(a.value);
+        if(a.localName==='background-color')o.hi=a.value;
+        if(a.localName==='text-underline-style'&&a.value!=='none')o.u='1';
+        if(a.localName==='text-line-through-style'&&a.value!=='none')o.s='1';
+        if(a.localName==='font-name')o.font=a.value;
+      }rec.text=o}
+      const pp=kidsLocal(st,'paragraph-properties')[0];
+      if(pp){for(const a of pp.attributes){
+        if(a.localName==='text-align')rec.para.align=a.value;
+      }}
+      smap[nm]=rec;
+    });
+    // default-style
+    byLocal(doc,'default-style').forEach(st=>{
+      const fam=st.getAttribute('style:family')||'';
+      const rec=smap['#default-'+fam]||(smap['#default-'+fam]={parent:'',text:{},para:{}});
+      const tp=kidsLocal(st,'text-properties')[0];
+      if(tp){for(const a of tp.attributes){
+        if(a.localName==='font-size')rec.text.size=parseLength(a.value);
+        if(a.localName==='font-name')rec.text.font=a.value;
+      }}
+    });
+  };
+  collect(content);collect(stylesDoc);
+  function resolveText(name){
+    const out={b:0,i:0,u:0,s:0,color:'',size:0,font:'',hi:''};
+    let cur=name,guard=0;
+    const def=smap['#default-paragraph'];
+    if(def){if(def.text.size)out.size=def.text.size;if(def.text.font)out.font=def.text.font}
+    while(cur&&smap[cur]&&guard++<20){
+      const r=smap[cur];
+      if(r.text.b==='bold')out.b=1;
+      if(r.text.i==='italic')out.i=1;
+      if(r.text.u)out.u=1;
+      if(r.text.s)out.s=1;
+      if(r.text.color)out.color=ATL.normColor(r.text.color);
+      if(r.text.hi&&r.text.hi!=='transparent')out.hi=ATL.normColor(r.text.hi);
+      if(r.text.size)out.size=r.text.size;
+      if(r.text.font)out.font=r.text.font;
+      cur=r.parent;
+    }
+    return out;
+  }
+  function resolvePara(name){
+    let align='left',cur=name,guard=0;
+    while(cur&&smap[cur]&&guard++<20){
+      const r=smap[cur];
+      if(r.para.align)align=r.para.align==='justify'?'justify':r.para.align;
+      cur=r.parent;
+    }
+    return align;
+  }
+  const mdl=[];
+  const runsFrom=(node,base,out)=>{
+    for(const n of node.childNodes){
+      if(n.nodeType===3||n.nodeType===4){out.push(R(n.nodeValue,base));continue}
+      if(n.nodeType!==1)continue;
+      const ln=n.localName;
+      if(ln==='span'){
+        const st=Object.assign({},base,resolveText(n.getAttribute('text:style-name')||''));
+        runsFrom(n,st,out);
+      }else if(ln==='line-break'){out.push(R('\n',base))}
+      else if(ln==='tab'){out.push(R('\t',base))}
+      else if(ln==='s'){const c=parseInt(n.getAttribute('text:c')||'1');out.push(R(' '.repeat(c),base))}
+      else if(ln==='a'){runsFrom(n,base,out)}
+      else if(ln==='p'||ln==='h'){/* вложенные — пропускаем обёртку, текст уже в модели */}
+      else runsFrom(n,base,out);
+    }
+  };
+  const paraFrom=(el,kind)=>{
+    const b=emptyBlock(kind==='h1'||kind==='h2'?kind:'p');
+    const sn=el.getAttribute('text:style-name')||'';
+    b.align=resolvePara(sn);
+    if(kind==='li')b.type='li';
+    if(el.localName==='h'){
+      const lvl=parseInt(el.getAttribute('text:outline-level')||'1');
+      const parentStyle=(smap[sn]&&smap[sn].parent)||sn;
+      if(lvl===2||/Heading_20_2|Heading 2/.test(sn+' '+parentStyle))b.type='h2';
+      else b.type='h1';
+    }
+    const out=[];
+    runsFrom(el,{b:0,i:0,u:0,s:0,color:'',size:0,font:'',hi:''},out);
+    b.runs=[];
+    out.forEach(r=>{const last=b.runs[b.runs.length-1];if(last&&runKey(last)===runKey(r))last.t+=r.t;else b.runs.push(r)});
+    if(!b.runs.length)b.runs.push(R(''));
+    return b;
+  };
+  const walk=(el)=>{
+    for(const n of el.children){
+      const ln=n.localName;
+      if(ln==='p')mdl.push(paraFrom(n,'p'));
+      else if(ln==='h')mdl.push(paraFrom(n,'h'));
+      else if(ln==='list'){
+        Array.from(n.children).forEach(li=>{
+          if(li.localName==='list-item'){
+            Array.from(li.children).forEach(c=>{
+              if(c.localName==='p')mdl.push(paraFrom(c,'li'));
+              else if(c.localName==='list')walk(c);
+            });
+          }else if(li.localName==='list')walk(li);
+        });
+      }
+      else if(ln==='section')walk(n);
+    }
+  };
+  const text=byLocal(content,'text')[0];
+  if(text)walk(text);
+  if(!mdl.length)mdl.push(emptyBlock('p'));
+  return mdl;
+}
+
+/* ---------- Вспомогательные XML ---------- */
+function kidsLocal(el,name){return Array.from(el.children||[]).filter(c=>c.localName===name)}
+function byLocal(root,name){
+  const out=[];
+  const walk=e=>{
+    for(const c of e.children||[]){
+      if(c.localName===name)out.push(c);
+      walk(c);
+    }
+  };
+  if(root&&root.children)walk(root);else if(root&&root.documentElement)walk(root.documentElement);
+  return out;
+}
+
+/* ---------- Сохранение / открытие ---------- */
+async function saveAs(ext){
+  try{
+    domToModel();
+    const base=(fileName||'Документ').replace(/\.(docx|odt)$/i,'');
+    const name=base+'.'+ext;
+    const files=ext==='docx'?buildDocx(model):buildOdt(model);
+    const zip=await ATLZip.write(files);
+    atlDownload(name,zip);
+    fileName=name;fileExt=ext;dirty=false;
+    atl$('#atl-filename').textContent=name;
+    atlToast('Сохранено: '+name+' ('+ATL.fmtBytes(zip.length)+')');
+  }catch(e){console.error(e);atlToast('Ошибка сохранения: '+e.message,true)}
+}
+async function openFile(file){
+  try{
+    if(!file)return;
+    const bytes=await atlReadBytes(file);
+    const files=await ATLZip.read(bytes);
+    let mdl=null,ext=null;
+    if(files.has('word/document.xml')){mdl=parseDocx(files);ext='docx'}
+    else if(files.has('content.xml')&&(files.get('mimetype')?ATL.str(files.get('mimetype')).includes('opendocument.text'):true)){mdl=parseOdt(files);ext='odt'}
+    else throw new Error('Файл не похож на DOCX или ODT');
+    model=mdl;fileName=file.name;fileExt=ext;dirty=false;
+    atl$('#atl-filename').textContent=file.name;
+    render();
+    atlToast('Открыто: '+file.name);
+  }catch(e){console.error(e);atlToast('Не удалось открыть файл: '+e.message,true)}
+}
+function newDoc(){
+  model=[{type:'h1',align:'left',size:0,runs:[R('Без заголовка')]},{type:'p',align:'left',size:0,runs:[R('')] }];
+  fileName='Без имени';fileExt=null;dirty=false;
+  atl$('#atl-filename').textContent=fileName;
+  render();
+  atl$('#atl-page').focus();
+}
+
+/* ---------- Инициализация ---------- */
+function init(){
+  model=sampleModel();
+  render();
+  atl$('#atl-filename').textContent=fileName;
+
+  // лента
+  atl$$('#atl-ribbon [data-cmd]').forEach(b=>{
+    b.addEventListener('mousedown',e=>e.preventDefault());
+    b.addEventListener('click',()=>{exec(b.getAttribute('data-cmd'));domToModel()});
+  });
+  atl$$('#atl-ribbon [data-act]').forEach(b=>{
+    b.addEventListener('mousedown',e=>e.preventDefault());
+    b.addEventListener('click',()=>{
+      const act=b.getAttribute('data-act');
+      if(act==='undo'){exec('undo');domToModel()}
+      else if(act==='redo'){exec('redo');domToModel()}
+      else if(act==='bullet'){toggleBullet()}
+      else if(act==='clear'){clearFormat()}
+      else if(act==='print'){window.print()}
+    });
+  });
+  const fs=atl$('#w-font');
+  if(fs)FONTS.forEach(f=>{const o=document.createElement('option');o.value=f;o.textContent=f;fs.appendChild(o)});
+  if(fs)fs.addEventListener('change',()=>{setFontName(fs.value)});
+  const sz=atl$('#w-size');
+  if(sz){SIZES.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s+' пт';sz.appendChild(o)});
+    sz.value=String(DEF_SIZE);
+    sz.addEventListener('change',()=>{setFontSize(parseFloat(sz.value))});
+  }
+  const wc=atl$('#w-color');if(wc)wc.addEventListener('input',()=>setColor(wc.value));
+  const wh=atl$('#w-hi');if(wh)wh.addEventListener('input',()=>setHi(wh.value));
+  const wb=atl$('#w-block');if(wb)wb.addEventListener('change',()=>applyBlock(wb.value==='li'?'li':wb.value));
+  const zoom=atl$('#w-zoom');
+  if(zoom)zoom.addEventListener('change',()=>{
+    atl$('.atl-page-scale').style.transform='scale('+(parseFloat(zoom.value)/100)+')';
+  });
+
+  // клавиатура
+  atlKeys({
+    'Ctrl+B':()=>{exec('bold');domToModel()},
+    'Ctrl+I':()=>{exec('italic');domToModel()},
+    'Ctrl+U':()=>{exec('underline');domToModel()},
+    'Ctrl+S':()=>{fileExt?saveAs(fileExt):atl$('#save-menu').classList.toggle('show')},
+    'Ctrl+O':()=>atlPickFile('.docx,.odt').then(openFile),
+    'Ctrl+P':()=>window.print(),
+    'Ctrl+Z':()=>{exec('undo');domToModel()},
+    'Ctrl+Y':()=>{exec('redo');domToModel()},
+  });
+
+  // кнопки шапки
+  atl$('#btn-new').addEventListener('click',newDoc);
+  atl$('#btn-open').addEventListener('click',()=>atlPickFile('.docx,.odt').then(openFile));
+  atl$('#btn-save').addEventListener('click',()=>{
+    if(fileExt)saveAs(fileExt);else atl$('#save-menu').classList.toggle('show');
+  });
+  atl$$('#save-menu [data-fmt]').forEach(b=>b.addEventListener('click',()=>{
+    atl$('#save-menu').classList.remove('show');saveAs(b.getAttribute('data-fmt'));
+  }));
+  document.addEventListener('click',e=>{
+    const m=atl$('#save-menu');
+    if(m&&!e.target.closest('.atl-drop'))m.classList.remove('show');
+  });
+  document.addEventListener('mousedown',()=>updateToolbar());
+  document.addEventListener('keyup',()=>updateToolbar());
+  document.addEventListener('selectionchange',()=>updateToolbar());
+  atl$('#atl-page').addEventListener('input',ATL.debounce(()=>{domToModel()},400));
+  atlDnD(openFile);
+
+  // подсказка на пустой странице
+  atlToast('Atlantis Office — Текст: документ готов. Перетащите сюда .docx или .odt');
+}
+
+return {init};
+})();
+if(typeof document!=='undefined'){
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',W.init);
+  else W.init();
+}
+if(typeof module!=='undefined'&&module.exports){module.exports={W}}
+})();
+</script></body></html>

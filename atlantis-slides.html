@@ -1,0 +1,1104 @@
+<!doctype html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atlantis Office — Слайды</title><style>/* ============ Atlantis Office — общий каркас ============ */
+:root{
+  --atl-blue:#08304a; --atl-teal:#0e7490; --atl-teal-d:#0b5b73; --atl-cyan:#06b6d4;
+  --atl-bg:#e7eef3; --atl-ribbon:#f6f9fb; --atl-line:#d5e1e8; --atl-ink:#1b2a35;
+  --atl-mute:#5f7482; --atl-danger:#b3382c; --atl-ok:#1e7a46;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;font-family:"Segoe UI",Tahoma,system-ui,Arial,sans-serif;font-size:14px;
+  color:var(--atl-ink);background:var(--atl-bg);display:flex;flex-direction:column;overflow:hidden;
+}
+button{font:inherit}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#b8c9d3;border-radius:6px;border:2px solid #eef3f6}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- Шапка ---------- */
+.atl-header{
+  background:linear-gradient(115deg,#072a41 0%,#0a4258 55%,#0e7490 100%);
+  color:#fff;display:flex;align-items:center;gap:10px;padding:0 14px;height:52px;
+  box-shadow:0 2px 10px rgba(4,32,48,.4);z-index:30;flex:0 0 auto;
+}
+.atl-logo{
+  width:34px;height:34px;border-radius:9px;flex:0 0 auto;
+  background:linear-gradient(135deg,#22d3ee,#0e7490 60%,#08304a);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 2px 6px rgba(0,0,0,.35);
+}
+.atl-brand{font-weight:600;font-size:15px;letter-spacing:.2px;line-height:1.05;white-space:nowrap}
+.atl-brand small{display:block;font-size:9.5px;font-weight:400;letter-spacing:2px;text-transform:uppercase;opacity:.72}
+.atl-module-chip{
+  font-size:11px;letter-spacing:.6px;text-transform:uppercase;padding:4px 10px;border-radius:20px;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);white-space:nowrap;
+}
+.atl-filename{
+  font-size:12.5px;color:#d8eef6;background:rgba(255,255,255,.09);
+  padding:5px 12px;border-radius:18px;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.atl-header .spacer{flex:1}
+.atl-header .atl-btn.hdr{
+  background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.28);color:#eaf6fa;
+}
+.atl-header .atl-btn.hdr:hover{background:rgba(255,255,255,.22);color:#fff;border-color:rgba(255,255,255,.5)}
+.atl-header .atl-btn.hdr.primary{background:linear-gradient(180deg,#0e7490,#0a576e);border-color:#1289ab;color:#fff}
+.atl-header .atl-btn.hdr.primary:hover{filter:brightness(1.12)}
+
+/* ---------- Кнопки ---------- */
+.atl-btn{
+  display:inline-flex;align-items:center;gap:7px;border:1px solid var(--atl-line);background:#fff;
+  color:var(--atl-ink);border-radius:7px;padding:6px 12px;font-size:12.5px;cursor:pointer;
+  transition:background .12s,border-color .12s,color .12s;white-space:nowrap;user-select:none;
+}
+.atl-btn:hover{border-color:var(--atl-teal);color:var(--atl-teal-d);background:#f2fafc}
+.atl-btn.primary{background:linear-gradient(180deg,#0e7490,#0b5b73);border-color:#0a4c60;color:#fff}
+.atl-btn.primary:hover{filter:brightness(1.1);color:#fff}
+.atl-btn.danger:hover{border-color:var(--atl-danger);color:var(--atl-danger);background:#fdf1ef}
+.atl-btn:disabled{opacity:.45;cursor:default;pointer-events:none}
+.atl-btn.sm{padding:4px 9px;font-size:12px}
+.atl-select{
+  border:1px solid var(--atl-line);border-radius:7px;background:#fff;color:var(--atl-ink);
+  font-size:12.5px;padding:5px 8px;cursor:pointer;max-width:170px;
+}
+.atl-select:hover{border-color:var(--atl-teal)}
+.atl-input{
+  border:1px solid var(--atl-line);border-radius:7px;padding:5px 9px;font-size:13px;font-family:inherit;
+  color:var(--atl-ink);background:#fff;outline:none;
+}
+.atl-input:focus{border-color:var(--atl-teal);box-shadow:0 0 0 2px rgba(14,116,144,.15)}
+
+/* ---------- Лента ---------- */
+.atl-ribbon{
+  display:flex;align-items:stretch;gap:0;background:var(--atl-ribbon);
+  border-bottom:1px solid var(--atl-line);padding:7px 10px 6px;min-height:66px;
+  overflow-x:auto;overflow-y:hidden;z-index:20;flex:0 0 auto;
+}
+.atl-group{display:flex;flex-direction:column;justify-content:space-between;padding:0 12px;border-right:1px solid var(--atl-line);flex:0 0 auto}
+.atl-group:last-child{border-right:0}
+.atl-group .g-btns{display:flex;align-items:center;gap:4px;min-height:34px}
+.atl-group .g-lbl{font-size:9.5px;color:var(--atl-mute);text-transform:uppercase;letter-spacing:.8px;text-align:center;padding-top:3px;white-space:nowrap}
+.atl-tb{
+  width:30px;height:30px;border:1px solid transparent;background:transparent;border-radius:6px;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--atl-ink);
+  transition:background .1s,border-color .1s;
+}
+.atl-tb:hover{background:#e3f2f7;border-color:var(--atl-line)}
+.atl-tb.on{background:#cdeef5;border-color:var(--atl-teal);color:var(--atl-teal-d)}
+.atl-tb svg{width:16px;height:16px;display:block}
+.atl-tb .glyph{font-size:14px;font-weight:600;line-height:1}
+.atl-tb .glyph.i{font-style:italic;font-family:Georgia,serif}
+.atl-tb .glyph.u{text-decoration:underline}
+.atl-tb .glyph.s{text-decoration:line-through}
+.atl-sep{width:1px;height:26px;background:var(--atl-line);margin:0 6px;flex:0 0 auto}
+.atl-color{width:30px;height:30px;border:1px solid var(--atl-line);border-radius:6px;padding:2px;background:#fff;cursor:pointer}
+.atl-color::-webkit-color-swatch-wrapper{padding:1px}
+.atl-color::-webkit-color-swatch{border:none;border-radius:4px}
+.atl-num{width:58px}
+
+/* ---------- Рабочая область ---------- */
+.atl-work{flex:1;position:relative;overflow:auto;display:flex}
+.atl-empty-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--atl-mute);pointer-events:none}
+
+/* ---------- Статус-бар ---------- */
+.atl-status{
+  background:linear-gradient(180deg,#0b5b73,#0e7490);color:#dff3f8;display:flex;align-items:center;
+  gap:18px;padding:5px 16px;font-size:12px;flex:0 0 auto;z-index:20;min-height:26px;
+}
+.atl-status .st-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.atl-status .st-sep{width:1px;height:14px;background:rgba(255,255,255,.25)}
+.atl-status .spacer{flex:1}
+.atl-status .brand-mark{opacity:.75;font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase}
+
+/* ---------- Тост ---------- */
+.atl-toast{
+  position:fixed;bottom:46px;left:50%;transform:translateX(-50%) translateY(16px);
+  background:#0d2f3d;color:#e8f7fb;padding:10px 20px;border-radius:9px;font-size:13px;
+  opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:200;
+  box-shadow:0 8px 24px rgba(3,30,42,.4);max-width:70vw;text-align:center;
+}
+.atl-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.atl-toast.err{background:#5a1f18;color:#ffe9e5}
+
+/* ---------- Модальное окно ---------- */
+.atl-modal-ov{position:fixed;inset:0;background:rgba(6,30,42,.45);display:none;align-items:center;justify-content:center;z-index:300}
+.atl-modal-ov.show{display:flex}
+.atl-modal{
+  background:#fff;border-radius:12px;box-shadow:0 18px 60px rgba(3,30,42,.45);width:min(430px,92vw);
+  overflow:hidden;animation:atlPop .18s ease-out;
+}
+@keyframes atlPop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+.atl-modal .m-head{padding:14px 18px 10px;font-weight:600;font-size:15px;border-bottom:1px solid var(--atl-line);display:flex;justify-content:space-between;align-items:center}
+.atl-modal .m-body{padding:16px 18px;font-size:13.5px;line-height:1.5}
+.atl-modal .m-foot{padding:12px 18px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--atl-line);background:#f6f9fb}
+.atl-modal .m-close{border:0;background:none;font-size:18px;cursor:pointer;color:var(--atl-mute);line-height:1}
+.atl-modal .m-close:hover{color:var(--atl-danger)}
+
+/* ---------- Печать ---------- */
+@media print{
+  .atl-header,.atl-ribbon,.atl-status,.atl-toast,.atl-modal-ov{display:none!important}
+  body{overflow:visible;background:#fff}
+  .atl-work{overflow:visible;display:block}
+}
+
+/* ---------- Общие потоки файлов ---------- */
+.atl-drop{position:relative}
+.atl-drop-menu{
+  position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--atl-line);
+  border-radius:9px;box-shadow:0 10px 30px rgba(4,32,48,.28);padding:6px;display:none;
+  min-width:210px;z-index:120;
+}
+.atl-drop-menu.show{display:block}
+.atl-drop-menu .dd-title{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--atl-mute);padding:5px 10px 3px}
+.atl-drop-menu button{
+  display:flex;width:100%;align-items:center;gap:9px;border:0;background:none;padding:8px 10px;
+  border-radius:6px;cursor:pointer;font-size:12.5px;color:var(--atl-ink);text-align:left;
+}
+.atl-drop-menu button:hover{background:#eaf6fa;color:var(--atl-teal-d)}
+.atl-drop-menu button .fmt{font-weight:700;color:var(--atl-teal);min-width:38px}
+
+/* ============ Atlantis Office — Слайды (PPTX) ============ */
+.atl-work-slides{background:#dfe8ee;flex-direction:row}
+.atl-slides-side{width:192px;background:#f6f9fb;border-right:1px solid var(--atl-line);display:flex;flex-direction:column;overflow-y:auto;flex:0 0 auto;padding-bottom:16px}
+.atl-side-head{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--atl-mute);padding:12px 14px 4px}
+.atl-slide-item{position:relative;margin:8px 12px 0;border:2px solid var(--atl-line);border-radius:7px;background:#fff;cursor:pointer;overflow:hidden;flex:0 0 auto}
+.atl-slide-item:hover{border-color:#9fc6d4}
+.atl-slide-item.on{border-color:var(--atl-teal);box-shadow:0 0 0 3px rgba(14,116,144,.22)}
+.atl-slide-item .num{position:absolute;top:4px;left:5px;font-size:10px;color:#fff;background:rgba(8,48,74,.78);border-radius:9px;padding:1px 7px;z-index:3}
+.atl-slide-thumb{height:96px;position:relative;overflow:hidden;background:#fff}
+.atl-stage{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:26px;min-width:0}
+.atl-slide-canvas{position:relative;background:#fff;width:960px;height:540px;box-shadow:0 8px 34px rgba(15,50,70,.32);transform-origin:top center;flex:0 0 auto}
+.atl-shape{position:absolute;box-sizing:border-box}
+.atl-shape.sel{outline:2px solid var(--atl-cyan);outline-offset:1px;z-index:5}
+.atl-shape .shape-text{width:100%;height:100%;overflow:hidden;outline:none;word-break:break-word;line-height:1.3;font-size:18px}
+.atl-shape .shape-text p{margin:0 0 6px}
+.atl-shape img{width:100%;height:100%;display:block;user-select:none;pointer-events:none}
+.atl-pos-grid{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.atl-pos-grid label{font-size:10px;color:var(--atl-mute);display:flex;align-items:center;gap:3px}
+.atl-pos-grid .atl-input{width:56px;padding:3px 6px;font-size:12px}
+.atl-disabled{opacity:.4;pointer-events:none}
+</style></head><body><header class="atl-header"><div class="atl-logo" aria-label="Логотип Atlantis">✦</div><div class="atl-brand">Atlantis<small>Office</small></div><span class="atl-module-chip">Слайды</span><span class="atl-filename" id="atl-filename">Без имени</span><div class="spacer"></div><button class="atl-btn hdr" id="btn-new">＋ Новый</button><button class="atl-btn hdr" id="btn-open">↥ Открыть</button><div class="atl-drop"><button class="atl-btn hdr primary" id="btn-save">↧ Сохранить</button><div class="atl-drop-menu" id="save-menu"><div class="dd-title">Формат файла</div><button data-fmt="pptx"><span class="fmt">PPTX</span> Сохранить как .pptx</button></div></div></header><nav class="atl-ribbon" id="atl-ribbon" aria-label="Панель инструментов"><div class="atl-group"><div class="g-btns"><button class="atl-btn sm" data-slide="add">＋ Новый</button><button class="atl-btn sm" data-slide="dup">⧉ Копия</button><button class="atl-btn sm" data-slide="del" title="Удалить">✕</button><button class="atl-btn sm" data-slide="up" title="Выше">↑</button><button class="atl-btn sm" data-slide="down" title="Ниже">↓</button></div><div class="g-lbl">Слайды</div></div><div class="atl-group"><div class="g-btns"><button class="atl-btn sm" data-add="text">Текст</button><button class="atl-btn sm" data-add="rect" title="Прямоугольник">▭</button><button class="atl-btn sm" data-add="ellipse" title="Эллипс">◯</button><button class="atl-btn sm" data-add="image">▧ Фото</button></div><div class="g-lbl">Вставка</div></div><div class="atl-group"><div class="g-btns"><span id="sl-format" style="display:flex;align-items:center;gap:4px"><button class="atl-btn sm" data-fmt="bold"><b>B</b></button><button class="atl-btn sm" data-fmt="italic"><i>I</i></button><button class="atl-btn sm" data-fmt="underline"><u>U</u></button><input id="sl-size" class="atl-input atl-num" type="number" min="6" max="96" value="18" title="Кегль"><input class="atl-color" id="sl-color" type="color" value="#1b2a35" title="Цвет текста"></span></div><div class="g-lbl">Формат</div></div><div class="atl-group"><div class="g-btns"><span id="pos-group" class="atl-pos-grid"><label>X <input class="atl-input" id="sl-x" type="number" value="0"></label><label>Y <input class="atl-input" id="sl-y" type="number" value="0"></label><label>W <input class="atl-input" id="sl-w" type="number" value="0"></label><label>H <input class="atl-input" id="sl-h" type="number" value="0"></label></span><input class="atl-color" id="sl-fill" type="color" value="#0e7490" title="Заливка"><button class="atl-btn sm" id="sl-dup" title="Дублировать фигуру">⧉</button><button class="atl-btn sm" id="sl-del" title="Удалить фигуру">✕</button></div><div class="g-lbl">Фигура</div></div><div class="atl-group"><div class="g-btns"><input class="atl-color" id="sl-bg" type="color" value="#ffffff" title="Цвет фона"></div><div class="g-lbl">Слайд</div></div></nav><main class="atl-work atl-work-slides"><aside class="atl-slides-side"><div class="atl-side-head">Слайды</div><div id="sl-thumbs"></div></aside><div id="sl-stage" class="atl-stage"><div id="sl-canvas" class="atl-slide-canvas" aria-label="Слайд"></div></div></main><footer class="atl-status"><span class="st-item" id="st-slides">Слайдов: 0</span><span class="st-item" id="st-shapes">Фигур: 0</span><div class="spacer"></div><span class="brand-mark">Atlantis Office · Слайды</span></footer><script>/* ============ Atlantis Office — общий движок (без внешних зависимостей) ============ */
+'use strict';
+
+/* ---------- Утилиты ---------- */
+const ATL = (() => {
+  const TE = new TextEncoder(), TD = new TextDecoder();
+  function escXml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]))}
+  function escHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+  function u8(s){return TE.encode(s)}
+  function str(b){return TD.decode(b)}
+  function hexToRgb(h){h=String(h||'').replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return {r:(n>>16)&255,g:(n>>8)&255,b:n&255}}
+  function rgbToHex(r,g,b){const p=v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0');return '#'+p(r)+p(g)+p(b)}
+  function normColor(c){ // приводит css-цвет к #rrggbb
+    if(!c) return '';
+    if(/^#[0-9a-fA-F]{6}$/.test(c)) return c.toLowerCase();
+    if(/^#[0-9a-fA-F]{3}$/.test(c)) return rgbToHex(...('0x'+c.slice(1)).toString(16).padStart(6,'0').match(/../g).map(x=>parseInt(x,16)));
+    const m=String(c).match(/rgba?\(([^)]+)\)/);
+    if(m){const p=m[1].split(',').map(x=>parseFloat(x));return rgbToHex(p[0],p[1],p[2])}
+    return '';
+  }
+  function fmtBytes(n){if(n<1024)return n+' Б';if(n<1048576)return (n/1024).toFixed(1)+' КБ';return (n/1048576).toFixed(2)+' МБ'}
+  function debounce(fn,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}}
+  function uid(p){return (p||'id')+Math.random().toString(36).slice(2,9)}
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+  return {escXml,escHtml,u8,str,hexToRgb,rgbToHex,normColor,fmtBytes,debounce,uid,clamp,TE,TD};
+})();
+
+function atl$ (s,r){return (r||document).querySelector(s)}
+function atl$$ (s,r){return Array.from((r||document).querySelectorAll(s))}
+function atlEl(html){const t=document.createElement('template');t.innerHTML=String(html).trim();return t.content.firstElementChild}
+
+/* ---------- Тосты ---------- */
+let _atlToastTimer=null;
+function atlToast(msg,isErr){
+  let t=atl$('#atl-toast');
+  if(!t){t=atlEl('<div class="atl-toast" id="atl-toast"></div>');document.body.appendChild(t)}
+  t.textContent=msg;t.classList.toggle('err',!!isErr);t.classList.add('show');
+  clearTimeout(_atlToastTimer);_atlToastTimer=setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+/* ---------- Модалка ---------- */
+function atlModal({title,body,buttons}){
+  const ov=atlEl('<div class="atl-modal-ov"><div class="atl-modal">'+
+    '<div class="m-head"><span></span><button class="m-close" title="Закрыть">×</button></div>'+
+    '<div class="m-body"></div><div class="m-foot"></div></div></div>');
+  ov.querySelector('.m-head span').textContent=title;
+  const bd=ov.querySelector('.m-body');
+  if(typeof body==='string')bd.innerHTML=body;else bd.appendChild(body);
+  const ft=ov.querySelector('.m-foot');
+  (buttons||[{label:'Закрыть'}]).forEach(b=>{
+    const btn=atlEl('<button class="atl-btn'+(b.primary?' primary':'')+'"></button>');
+    btn.textContent=b.label;
+    btn.onclick=()=>{if(b.onClick)b.onClick();if(b.keep!==true)close()};
+    ft.appendChild(btn);
+  });
+  ov.querySelector('.m-close').onclick=close;
+  ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});
+  document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('show'));
+  function close(){ov.classList.remove('show');setTimeout(()=>ov.remove(),160)}
+  return {el:ov,close};
+}
+
+/* ---------- Файлы ---------- */
+function atlDownload(name,data){
+  const blob=data instanceof Blob?data:new Blob([data],{type:'application/octet-stream'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
+}
+function atlPickFile(accept,multiple){
+  return new Promise(res=>{
+    const i=document.createElement('input');i.type='file';i.accept=accept||'';if(multiple)i.multiple=true;
+    i.onchange=()=>res(multiple?Array.from(i.files):i.files[0]||null);
+    i.click();
+  });
+}
+async function atlReadBytes(file){return new Uint8Array(await file.arrayBuffer())}
+
+/* ---------- ZIP (Deflate через встроенные CompressionStream/DecompressionStream) ---------- */
+const ATLZip=(()=>{
+  const T=new Int32Array(256);
+  for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);T[n]=c}
+  function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+  async function deflateRaw(b){
+    const cs=new CompressionStream('deflate-raw');
+    const s=new Blob([b]).stream().pipeThrough(cs);
+    return new Uint8Array(await new Response(s).arrayBuffer());
+  }
+  async function inflateRaw(b){
+    const ds=new DecompressionStream('deflate-raw');
+    const s=new Blob([b]).stream().pipeThrough(ds);
+    return new Uint8Array(await new Response(s).arrayBuffer());
+  }
+  const u16=v=>new Uint8Array([v&255,(v>>8)&255]);
+  const u32=v=>new Uint8Array([v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255]);
+  async function write(files){ // [{name,data:Uint8Array,store?:bool}] — порядок сохраняется
+    const out=[],central=[];let offset=0;
+    for(const f of files){
+      const name=ATL.u8(f.name);let data=f.data,method=0;
+      if(!f.store){
+        try{const c=await deflateRaw(data);if(c.length<data.length){data=c;method=8}}catch(e){data=f.data;method=0}
+      }
+      const crc=crc32(f.data);
+      [u32(0x04034b50),u16(20),u16(0x0800),u16(method),u16(0),u16(0),u32(crc),u32(data.length),u32(f.data.length),u16(name.length),u16(0),name,data]
+        .forEach(x=>out.push(x));
+      central.push({name,method,crc,size:f.data.length,csize:data.length,offset});
+      offset+=30+name.length+data.length;
+    }
+    const cdStart=offset;let cdSize=0;
+    for(const c of central){
+      [u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(c.method),u16(0),u16(0),u32(c.crc),u32(c.csize),u32(c.size),
+       u16(c.name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(c.offset),c.name].forEach(x=>out.push(x));
+      cdSize+=46+c.name.length;
+    }
+    [u32(0x06054b50),u16(0),u16(0),u16(central.length),u16(central.length),u32(cdSize),u32(cdStart),u16(0)]
+      .forEach(x=>out.push(x));
+    let total=0;out.forEach(x=>total+=x.length);
+    const res=new Uint8Array(total);let p=0;for(const x of out){res.set(x,p);p+=x.length}
+    return res;
+  }
+  async function read(bytes){
+    const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    let eo=-1;
+    for(let i=bytes.length-22;i>=0&&i>=bytes.length-22-65536;i--){if(dv.getUint32(i,true)===0x06054b50){eo=i;break}}
+    if(eo<0)throw new Error('Не найдена структура ZIP (EOCD)');
+    const count=dv.getUint16(eo+10,true),cdOff=dv.getUint32(eo+16,true);
+    const files=new Map();let p=cdOff;
+    for(let k=0;k<count;k++){
+      if(dv.getUint32(p,true)!==0x02014b50)break;
+      const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nlen=dv.getUint16(p+28,true),
+            elen=dv.getUint16(p+30,true),clen=dv.getUint16(p+32,true),loff=dv.getUint32(p+42,true);
+      const name=ATL.TD.decode(bytes.subarray(p+46,p+46+nlen));
+      p+=46+nlen+elen+clen;
+      const lnlen=dv.getUint16(loff+26,true),lexlen=dv.getUint16(loff+28,true);
+      const start=loff+30+lnlen+lexlen;
+      let data=bytes.subarray(start,start+csize);
+      if(method===8)data=await inflateRaw(data);
+      else if(method!==0)throw new Error('Неподдерживаемый метод сжатия ZIP: '+method);
+      files.set(name,data);
+    }
+    return files;
+  }
+  return {write,read,crc32};
+})();
+
+/* ---------- XML-парсер (DOMParser есть во всех браузерах) ---------- */
+function atlXmlParse(xmlText){
+  const doc=new DOMParser().parseFromString(xmlText,'application/xml');
+  if(doc.getElementsByTagName('parsererror').length)throw new Error('Ошибка разбора XML');
+  return doc;
+}
+function atlXmlText(el){return el?el.textContent:''}
+
+/* ---------- Перетаскивание файлов в окно ---------- */
+function atlDnD(onFiles){
+  ['dragover','dragenter'].forEach(ev=>window.addEventListener(ev,e=>{e.preventDefault()}));
+  window.addEventListener('drop',async e=>{
+    e.preventDefault();
+    if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length){
+      const f=Array.from(e.dataTransfer.files)[0];
+      onFiles(f);
+    }
+  });
+}
+
+/* ---------- Горячие клавиши ---------- */
+function atlKeys(map){ // map: {'Ctrl+S':fn,...}
+  document.addEventListener('keydown',e=>{
+    const k=[e.ctrlKey||e.metaKey?'Ctrl':'',e.shiftKey?'Shift':'',e.altKey?'Alt':'',e.key.length===1?e.key.toLowerCase():e.key].filter(Boolean).join('+');
+    const fn=map[k]||Object.entries(map).find(([key])=>key.toLowerCase()===k.toLowerCase())?.[1];
+    if(fn){e.preventDefault();fn(e)}
+  });
+}
+
+/* ============ Atlantis Office — Слайды: PPTX ============ */
+(function(){
+'use strict';
+const P=(()=>{
+
+const PX2EMU=12700; // 960px ↔ 12192000 EMU
+let state={slides:[],active:0,sel:null,editing:null};
+let fileName='Без имени',fileExt=null;
+
+/* ---------- Модель ---------- */
+function blankRun(t,ex){return Object.assign({t:t||'',b:0,i:0,u:0,sz:0,color:'',font:''},ex||{})}
+function newSlide(){return {bg:'#ffffff',shapes:[]}}
+function sample(){
+  const s1=newSlide();
+  s1.bg='#0b3043';
+  s1.shapes.push({id:ATL.uid('sh'),type:'rect',x:0,y:0,w:960,h:540,fill:'#0b3043',paras:[]});
+  s1.shapes.push({id:ATL.uid('sh'),type:'rect',x:0,y:430,w:960,h:110,fill:'#0e7490',paras:[]});
+  s1.shapes.push({id:ATL.uid('sh'),type:'text',x:70,y:150,w:820,h:120,fill:'',paras:[{align:'center',runs:[{t:'Atlantis Office',b:1,i:0,u:0,sz:54,color:'#ffffff',font:'Segoe UI'}]}]});
+  s1.shapes.push({id:ATL.uid('sh'),type:'text',x:70,y:280,w:820,h:70,fill:'',paras:[{align:'center',runs:[{t:'Пакет презентаций',b:0,i:1,u:0,sz:28,color:'#a5e8f5',font:'Segoe UI'}]}]});
+  s1.shapes.push({id:ATL.uid('sh'),type:'text',x:70,y:455,w:820,h:50,fill:'',paras:[{align:'center',runs:[{t:'Три модуля · один стиль · без зависимостей',b:0,i:0,u:0,sz:16,color:'#dff3f8',font:'Segoe UI'}]}]});
+  const s2=newSlide();
+  s2.shapes.push({id:ATL.uid('sh'),type:'rect',x:0,y:0,w:960,h:90,fill:'#0e7490',paras:[]});
+  s2.shapes.push({id:ATL.uid('sh'),type:'text',x:50,y:20,w:860,h:55,fill:'',paras:[{align:'left',runs:[{t:'Новый слайд',b:1,i:0,u:0,sz:30,color:'#ffffff',font:'Segoe UI'}]}]});
+  s2.shapes.push({id:ATL.uid('sh'),type:'ellipse',x:70,y:150,w:150,h:150,fill:'#f59e0b',paras:[{align:'center',runs:[{t:'1',b:1,i:0,u:0,sz:40,color:'#ffffff',font:'Segoe UI'}]}]});
+  s2.shapes.push({id:ATL.uid('sh'),type:'text',x:250,y:160,w:640,h:140,fill:'',paras:[
+    {align:'left',runs:[{t:'Добавляйте текст, фигуры и изображения',b:1,i:0,u:0,sz:22,color:'#0b3043',font:'Segoe UI'}]},
+    {align:'left',runs:[{t:'Щелчок — выбрать, двойной щелчок — редактировать текст, перетаскивание — переместить.',b:0,i:0,u:0,sz:15,color:'#3d5566',font:'Segoe UI'}]},
+  ]});
+  s2.shapes.push({id:ATL.uid('sh'),type:'text',x:250,y:320,w:640,h:120,fill:'',paras:[
+    {align:'left',runs:[{t:'Сохраняется в PPTX',b:1,i:0,u:0,sz:22,color:'#0b3043',font:'Segoe UI'}]},
+    {align:'left',runs:[{t:'Файл открывается и правится в PowerPoint, LibreOffice и Google Slides.',b:0,i:0,u:0,sz:15,color:'#3d5566',font:'Segoe UI'}]},
+  ]});
+  return {slides:[s1,s2],active:0,sel:null,editing:null};
+}
+
+/* ---------- Рендер слайда ---------- */
+function runToEl(r){
+  const s=document.createElement('span');
+  if(r.b)s.style.fontWeight='700';
+  if(r.i)s.style.fontStyle='italic';
+  if(r.u)s.style.textDecoration='underline';
+  if(r.color)s.style.color=r.color;
+  if(r.sz)s.style.fontSize=r.sz+'pt';
+  if(r.font)s.style.fontFamily=r.font;
+  s.textContent=r.t;
+  return s;
+}
+function textToEl(shape){
+  const box=atlEl('<div class="shape-text"></div>');
+  shape.paras.forEach(p=>{
+    const div=document.createElement('div');
+    if(p.align==='center'||p.align==='right')div.style.textAlign=p.align;
+    if(!p.runs.length||!p.runs.some(r=>r.t))div.appendChild(document.createElement('br'));
+    p.runs.forEach(r=>div.appendChild(runToEl(r)));
+    box.appendChild(div);
+  });
+  return box;
+}
+function shapeToEl(sh,interactive){
+  const el=document.createElement('div');
+  el.className='atl-shape';
+  el.dataset.id=sh.id;
+  el.style.left=sh.x+'px';el.style.top=sh.y+'px';el.style.width=sh.w+'px';el.style.height=sh.h+'px';
+  if(sh.type==='ellipse'){el.style.borderRadius='50%';if(sh.fill)el.style.background=sh.fill}
+  else if(sh.type==='rect'){if(sh.fill)el.style.background=sh.fill}
+  else if(sh.type==='image'){
+    const img=document.createElement('img');
+    img.src='data:'+(sh.img.mime||'image/png')+';base64,'+sh.img.data;img.alt='';
+    el.appendChild(img);return el;
+  }
+  else{ el.style.background=sh.fill||'transparent'; }
+  if(sh.type!=='rect'||sh.paras.length||interactive)el.appendChild(textToEl(sh));
+  if(!interactive)return el;
+  if(state.sel===sh.id)el.classList.add('sel');
+  if(state.editing===sh.id)el.querySelector('.shape-text').setAttribute('contenteditable','true');
+  return el;
+}
+function renderCanvas(){
+  const cv=atl$('#sl-canvas');
+  cv.innerHTML='';
+  cv.style.background=slide().bg||'#ffffff';
+  slide().shapes.forEach(sh=>cv.appendChild(shapeToEl(sh,true)));
+  // миниатюры
+  const th=atl$('#sl-thumbs');
+  th.innerHTML='';
+  state.slides.forEach((s,i)=>{
+    const item=atlEl('<div class="atl-slide-item'+(i===state.active?' on':'')+'"><span class="num">'+(i+1)+'</span><div class="atl-slide-thumb"></div></div>');
+    const mini=atlEl('<div class="atl-slide-canvas" style="box-shadow:none;transform:scale('+(150/960)+');transform-origin:top left;position:absolute;left:0;top:0"></div>');
+    mini.style.background=s.bg||'#fff';
+    s.shapes.forEach(sh=>{
+      const el=shapeToEl(sh,false);
+      el.style.pointerEvents='none';
+      mini.appendChild(el);
+    });
+    item.querySelector('.atl-slide-thumb').appendChild(mini);
+    item.addEventListener('click',()=>{state.active=i;state.sel=null;renderCanvas();});
+    th.appendChild(item);
+  });
+  updatePosPanel();
+  atl$('#st-shapes').textContent='Фигур: '+slide().shapes.length;
+  atl$('#st-slides').textContent='Слайдов: '+state.slides.length;
+}
+function slide(){return state.slides[state.active]}
+function selShape(){return slide().shapes.find(s=>s.id===state.sel)||null}
+
+/* ---------- Позиционная панель ---------- */
+function updatePosPanel(){
+  const sh=selShape();
+  const g=atl$('#pos-group');
+  if(!g)return;
+  g.classList.toggle('atl-disabled',!sh);
+  if(!sh)return;
+  atl$('#sl-x').value=Math.round(sh.x);atl$('#sl-y').value=Math.round(sh.y);
+  atl$('#sl-w').value=Math.round(sh.w);atl$('#sl-h').value=Math.round(sh.h);
+  const fill=atl$('#sl-fill');
+  fill.disabled=!(sh.type==='rect'||sh.type==='ellipse');
+  fill.value=(sh.fill&&/^#[0-9a-f]{6}$/i.test(sh.fill))?sh.fill.toLowerCase():'#0e7490';
+  const fmt=atl$('#sl-format');
+  fmt.classList.toggle('atl-disabled',sh.type==='image');
+  const fs=atl$('#sl-size');
+  if(document.activeElement!==fs){
+    const first=sh.paras[0]&&sh.paras[0].runs[0];
+    fs.value=first&&first.sz?String(first.sz):'18';
+  }
+}
+
+/* ---------- Редактирование текста фигуры ---------- */
+function blankStyle(){return {b:0,i:0,u:0,sz:0,color:'',font:''}}
+function applyInlineStyle(el,st){
+  const tag=(el.localName||'').toLowerCase();
+  if(tag==='b'||tag==='strong')st.b=1;
+  if(tag==='i'||tag==='em')st.i=1;
+  if(tag==='u')st.u=1;
+  const cs=el.style||{};
+  if(cs.fontWeight==='bold'||parseFloat(cs.fontWeight)>=600)st.b=1;
+  if(cs.fontStyle==='italic')st.i=1;
+  if(cs.textDecoration&&cs.textDecoration.includes('underline'))st.u=1;
+  if(cs.color)st.color=ATL.normColor(cs.color);
+  if(cs.fontSize)st.sz=Math.round(parseFloat(cs.fontSize)*72/96*10)/10;
+  if(cs.fontFamily)st.font=String(cs.fontFamily).replace(/["']/g,'').split(',')[0].trim();
+  if(tag==='font'){
+    const c=el.getAttribute('color');if(c&&!st.color)st.color=ATL.normColor(c);
+    const sz=el.getAttribute('size');if(sz&&!st.sz){const m={'1':8,'2':10,'3':12,'4':14,'5':18,'6':24,'7':36};st.sz=m[sz]||0}
+    const f=el.getAttribute('face');if(f&&!st.font)st.font=f;
+  }
+}
+function parseShapeText(box){
+  const paras=[];
+  const divs=Array.from(box.children).filter(c=>c.tagName==='DIV');
+  const list=divs.length?divs:[box];
+  list.forEach(div=>{
+    const p={align:(div.style.textAlign==='center'||div.style.textAlign==='right')?div.style.textAlign:'left',runs:[]};
+    const push=(t,st)=>{
+      if(!t)return;
+      const key=[st.b,st.i,st.u,st.sz,st.color,st.font].join('|');
+      const last=p.runs[p.runs.length-1];
+      if(last&&last._key===key)last.t+=t;
+      else p.runs.push(Object.assign(blankRun(t),st,{_key:key}));
+    };
+    const walk=(node,st)=>{
+      for(const n of node.childNodes){
+        if(n.nodeType===3)push(n.nodeValue,st);
+        else if(n.nodeType===1){
+          if(n.localName==='br'){push('\n',st);continue}
+          const ns=Object.assign({},st);applyInlineStyle(n,ns);walk(n,ns);
+        }
+      }
+    };
+    walk(div,blankStyle());
+    p.runs.forEach(r=>delete r._key);
+    if(!p.runs.length)p.runs.push(blankRun(''));
+    paras.push(p);
+  });
+  return paras;
+}
+function commitShapeText(){
+  if(!state.editing)return;
+  const sh=slide().shapes.find(s=>s.id===state.editing);
+  const box=atl$(`#sl-canvas .atl-shape[data-id="${state.editing}"] .shape-text`);
+  if(sh&&box){sh.paras=parseShapeText(box);box.removeAttribute('contenteditable')}
+  state.editing=null;
+}
+function startShapeEdit(id){
+  if(state.editing===id)return;
+  commitShapeText();
+  state.editing=id;
+  renderCanvas();
+  const box=atl$(`#sl-canvas .atl-shape[data-id="${id}"] .shape-text`);
+  if(box){box.focus();}
+}
+function stopEditing(){commitShapeText();renderCanvas()}
+
+/* ---------- Выделение и перетаскивание ---------- */
+let drag=null;
+function select(id){
+  if(state.editing&&state.editing!==id){stopEditing();return}
+  state.sel=id;renderCanvas();
+}
+function bindCanvas(){
+  const cv=atl$('#sl-canvas');
+  cv.addEventListener('mousedown',e=>{
+    const shEl=e.target.closest('.atl-shape');
+    if(!shEl){state.sel=null;renderCanvas();return}
+    const id=shEl.dataset.id;
+    if(state.editing===id){
+      // текстовое редактирование — не трогаем
+      if(!e.target.closest('.shape-text'))select(id);
+      return;
+    }
+    select(id);
+    const sh=selShape();if(!sh)return;
+    drag={id,startX:e.clientX,startY:e.clientY,origX:sh.x,origY:sh.y};
+    e.preventDefault();
+  });
+  document.addEventListener('mousemove',e=>{
+    if(!drag)return;
+    const sh=slide().shapes.find(s=>s.id===drag.id);if(!sh)return;
+    const scale=currentScale();
+    sh.x=Math.round(ATL.clamp(drag.origX+(e.clientX-drag.startX)/scale,0,959));
+    sh.y=Math.round(ATL.clamp(drag.origY+(e.clientY-drag.startY)/scale,0,539));
+    const el=atl$(`#sl-canvas .atl-shape[data-id="${sh.id}"]`);
+    if(el){el.style.left=sh.x+'px';el.style.top=sh.y+'px'}
+    atl$('#sl-x').value=sh.x;atl$('#sl-y').value=sh.y;
+  });
+  document.addEventListener('mouseup',()=>{drag=null});
+  cv.addEventListener('dblclick',e=>{
+    const shEl=e.target.closest('.atl-shape');if(!shEl)return;
+    const sh=slide().shapes.find(s=>s.id===shEl.dataset.id);
+    if(sh&&sh.type!=='image')startShapeEdit(sh.id);
+  });
+}
+function currentScale(){
+  const el=atl$('.atl-slide-canvas');
+  const m=/scale\(([\d.]+)\)/.exec(el?el.style.transform||'':'');
+  return m?parseFloat(m[1]):1;
+}
+
+/* ---------- Операции с фигурами ---------- */
+function addShape(type){
+  const sh={id:ATL.uid('sh'),type,x:120,y:150,w:420,h:140,fill:'',paras:[{align:'left',runs:[blankRun(type==='text'?'Двойной щелчок — редактировать текст':'',{sz:20})]}]};
+  if(type==='rect'){sh.fill='#0e7490';sh.paras=[{align:'center',runs:[blankRun('Прямоугольник',{b:1,sz:20,color:'#ffffff'})]}]}
+  if(type==='ellipse'){sh.fill='#f59e0b';sh.paras=[{align:'center',runs:[blankRun('Эллипс',{b:1,sz:20,color:'#ffffff'})]}]}
+  if(type==='text'){sh.h=80}
+  slide().shapes.push(sh);
+  state.sel=sh.id;
+  renderCanvas();
+  if(type!=='rect'&&type!=='ellipse')startShapeEdit(sh.id);
+}
+async function addImage(){
+  const f=await atlPickFile('image/png,image/jpeg,image/gif,image/webp');
+  if(!f)return;
+  const bytes=await atlReadBytes(f);
+  let bin='';const chunk=0x8000;
+  for(let i=0;i<bytes.length;i+=chunk)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+chunk));
+  const data=btoa(bin);
+  const img=new Image();
+  img.onload=()=>{
+    const maxW=420,scale=Math.min(1,maxW/img.naturalWidth,320/img.naturalHeight);
+    const sh={id:ATL.uid('sh'),type:'image',x:270,y:140,w:Math.round(img.naturalWidth*scale),h:Math.round(img.naturalHeight*scale),fill:'',paras:[],img:{mime:f.type||'image/png',data}};
+    slide().shapes.push(sh);state.sel=sh.id;renderCanvas();
+    atlToast('Изображение добавлено');
+  };
+  img.onerror=()=>atlToast('Не удалось загрузить изображение',true);
+  img.src='data:'+(f.type||'image/png')+';base64,'+data;
+}
+function deleteShape(){
+  const sh=selShape();if(!sh)return;
+  slide().shapes=slide().shapes.filter(s=>s.id!==sh.id);
+  state.sel=null;state.editing=null;renderCanvas();
+}
+function duplicateShape(){
+  const sh=selShape();if(!sh)return;
+  const cp=JSON.parse(JSON.stringify(sh));
+  cp.id=ATL.uid('sh');cp.x+=24;cp.y+=24;
+  slide().shapes.push(cp);state.sel=cp.id;renderCanvas();
+}
+function applyTextProp(patch){
+  const sh=selShape();if(!sh||sh.type==='image')return;
+  // если идёт текстовое редактирование — применяем через выделение
+  if(state.editing===sh.id){
+    const sel=window.getSelection();
+    if(sel.rangeCount&&sel.toString()){
+      const cmd=patch.__cmd;
+      if(cmd){document.execCommand(cmd,false,null);return}
+    }
+  }
+  sh.paras.forEach(p=>p.runs.forEach(r=>Object.assign(r,patch)));
+  renderCanvas();
+  if(state.editing===sh.id)startShapeEdit(sh.id);
+}
+function applyTextSize(pt){
+  const sh=selShape();if(!sh||sh.type==='image')return;
+  if(state.editing===sh.id){
+    const sel=window.getSelection();
+    if(sel.rangeCount&&sel.toString()){
+      const span=document.createElement('span');span.style.fontSize=pt+'pt';
+      try{sel.getRangeAt(0).surroundContents(span)}catch(e){try{const f=sel.getRangeAt(0).extractContents();span.appendChild(f);sel.getRangeAt(0).insertNode(span)}catch(e2){}}
+      return;
+    }
+  }
+  sh.paras.forEach(p=>p.runs.forEach(r=>r.sz=pt));
+  renderCanvas();if(state.editing===sh.id)startShapeEdit(sh.id);
+}
+
+/* ---------- Слайды ---------- */
+function addSlide(){
+  const s=newSlide();
+  state.slides.splice(state.active+1,0,s);
+  state.active++;state.sel=null;state.editing=null;renderCanvas();
+}
+function duplicateSlide(){
+  const cp=JSON.parse(JSON.stringify(slide()));
+  cp.shapes.forEach(s=>s.id=ATL.uid('sh'));
+  state.slides.splice(state.active+1,0,cp);
+  state.active++;state.sel=null;renderCanvas();
+}
+function deleteSlide(){
+  if(state.slides.length<=1){atlToast('Нельзя удалить единственный слайд',true);return}
+  state.slides.splice(state.active,1);
+  state.active=Math.max(0,state.active-1);state.sel=null;renderCanvas();
+}
+function moveSlide(dir){
+  const i=state.active,j=i+dir;
+  if(j<0||j>=state.slides.length)return;
+  const t=state.slides[i];state.slides[i]=state.slides[j];state.slides[j]=t;
+  state.active=j;renderCanvas();
+}
+function setBg(color){slide().bg=color;renderCanvas()}
+
+/* ---------- PPTX ---------- */
+const PPT_NS='xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
+const THEME='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+ +'<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Atlantis"><a:themeElements>'
+ +'<a:clrScheme name="Atlantis"><a:dk1><a:srgbClr val="0B3043"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1>'
+ +'<a:dk2><a:srgbClr val="0E5566"/></a:dk2><a:lt2><a:srgbClr val="E7F3F7"/></a:lt2>'
+ +'<a:accent1><a:srgbClr val="0E7490"/></a:accent1><a:accent2><a:srgbClr val="F59E0B"/></a:accent2>'
+ +'<a:accent3><a:srgbClr val="8B5CF6"/></a:accent3><a:accent4><a:srgbClr val="10B981"/></a:accent4>'
+ +'<a:accent5><a:srgbClr val="EF4444"/></a:accent5><a:accent6><a:srgbClr val="3B82F6"/></a:accent6>'
+ +'<a:hlink><a:srgbClr val="0E7490"/></a:hlink><a:folHlink><a:srgbClr val="5F7482"/></a:folHlink></a:clrScheme>'
+ +'<a:fontScheme name="Atlantis"><a:majorFont><a:latin typeface="Segoe UI"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont><a:minorFont><a:latin typeface="Segoe UI"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont></a:fontScheme>'
+ +'<a:fmtScheme name="Atlantis">'
+ +'<a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst>'
+ +'<a:lnStyleLst><a:ln w="6350" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/></a:ln><a:ln w="12700" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/></a:ln><a:ln w="19050" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/></a:ln></a:lnStyleLst>'
+ +'<a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst>'
+ +'<a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst>'
+ +'</a:fmtScheme></a:themeElements></a:theme>';
+const MASTER='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+ +'<p:sldMaster '+PPt_NS_STR()+'><p:cSld><p:bg><p:bgRef idx="1001"><a:schemeClr val="bg1"/></p:bgRef></p:bg>'
+ +'<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld>'
+ +'<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>'
+ +'<p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst>'
+ +'<p:txStyles><p:titleStyle><a:lvl1pPr><a:defRPr sz="4400" b="1"/></a:lvl1pPr></p:titleStyle><p:bodyStyle><a:lvl1pPr><a:defRPr sz="2400"/></a:lvl1pPr></p:bodyStyle><p:otherStyle><a:lvl1pPr><a:defRPr sz="1800"/></a:lvl1pPr></p:otherStyle></p:txStyles></p:sldMaster>';
+function PPt_NS_STR(){return PPT_NS}
+const LAYOUT='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+ +'<p:sldLayout '+PPT_NS+' type="blank" preserve="1"><p:cSld name="Пустой"><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld>'
+ +'<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>';
+const MASTER_RELS='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+ +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+ +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>'
+ +'<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/>'
+ +'</Relationships>';
+const LAYOUT_RELS='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+ +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+ +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/>'
+ +'</Relationships>';
+const LAYOUT_RELS_FULL='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+ +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+ +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>'
+ +'</Relationships>';
+
+function pptxRun(r){
+  const sz=r.sz?Math.round(r.sz*100):1800;
+  let pr='<a:rPr lang="ru-RU" sz="'+sz+'"'+(r.b?' b="1"':'')+(r.i?' i="1"':'')+(r.u?' u="sng"':'')+'>';
+  const col=r.color||'#1B2A35';
+  pr+='<a:solidFill><a:srgbClr val="'+col.replace('#','')+'"/></a:solidFill>';
+  if(r.font)pr+='<a:latin typeface="'+ATL.escXml(r.font)+'"/>';
+  pr+='</a:rPr>';
+  return '<a:r>'+pr+'<a:t>'+ATL.escXml(r.t)+'</a:t></a:r>';
+}
+function pptxPara(p){
+  const al=p.align==='center'?'ctr':p.align==='right'?'r':'l';
+  const runs=(p.runs||[]).map(pptxRun).join('');
+  return '<a:p><a:pPr algn="'+al+'"/>'+runs+'</a:p>';
+}
+function pptxShape(sh,ids){
+  const x=Math.round(sh.x*PX2EMU),y=Math.round(sh.y*PX2EMU),cx=Math.round(sh.w*PX2EMU),cy=Math.round(sh.h*PX2EMU);
+  const prst=sh.type==='ellipse'?'ellipse':'rect';
+  let body='';
+  if(sh.type==='image'){
+    const rid='rIdImg'+(ids.img++);
+    ids.map[rid]={mime:sh.img.mime||'image/png',data:sh.img.data};
+    body='<p:pic><p:nvPicPr><p:cNvPr id="'+ids.id+'" name="Рисунок '+ids.id+'"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr>'
+      +'<p:blipFill><a:blip r:embed="'+rid+'"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>'
+      +'<p:spPr><a:xfrm><a:off x="'+x+'" y="'+y+'"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>';
+    return body;
+  }
+  const fill=sh.fill?'<a:solidFill><a:srgbClr val="'+sh.fill.replace('#','')+'"/></a:solidFill>':'<a:noFill/>';
+  const paras=(sh.paras||[]).map(pptxPara).join('');
+  body='<p:sp><p:nvSpPr><p:cNvPr id="'+ids.id+'" name="Фигура '+ids.id+'"/><p:cNvSpPr'+(sh.type==='text'?' txBox="1"':'')+'/><p:nvPr/></p:nvSpPr>'
+    +'<p:spPr><a:xfrm><a:off x="'+x+'" y="'+y+'"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm>'
+    +'<a:prstGeom prst="'+prst+'"><a:avLst/></a:prstGeom>'+fill+'<a:ln><a:noFill/></a:ln></p:spPr>'
+    +'<p:txBody><a:bodyPr wrap="square" rtlCol="0" anchor="t"><a:spAutoFit/></a:bodyPr><a:lstStyle/>'+paras+'</p:txBody></p:sp>';
+  return body;
+}
+function buildPptx(){
+  const ids={id:2,img:1,map:{},slideMaps:[]};
+  const slideBodies=state.slides.map(s=>{
+    ids.id=2;ids.map={};
+    const bg='<p:bg><p:bgPr><a:solidFill><a:srgbClr val="'+(s.bg||'#ffffff').replace('#','')+'"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>';
+    const shapes=s.shapes.map(sh=>{const xml=pptxShape(sh,ids);ids.id++;return xml}).join('');
+    ids.slideMaps.push(ids.map);
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      +'<p:sld '+PPT_NS+'><p:cSld>'+bg
+      +'<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>'
+      +shapes+'</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>';
+  });
+  // файлы
+  const files=[
+    {name:'[Content_Types].xml',data:ATL.u8(pptxContentTypes(state.slides.length,ids.slideMaps))},
+    {name:'_rels/.rels',data:ATL.u8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+      +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>'
+      +'</Relationships>')},
+    {name:'ppt/presentation.xml',data:ATL.u8(pptxPresentation(state.slides.length))},
+    {name:'ppt/_rels/presentation.xml.rels',data:ATL.u8(pptxPresentationRels(state.slides.length))},
+    {name:'ppt/slideMasters/slideMaster1.xml',data:ATL.u8(MASTER)},
+    {name:'ppt/slideMasters/_rels/slideMaster1.xml.rels',data:ATL.u8(MASTER_RELS)},
+    {name:'ppt/slideLayouts/slideLayout1.xml',data:ATL.u8(LAYOUT)},
+    {name:'ppt/slideLayouts/_rels/slideLayout1.xml.rels',data:ATL.u8(LAYOUT_RELS)},
+    {name:'ppt/theme/theme1.xml',data:ATL.u8(THEME)},
+  ];
+  state.slides.forEach((s,i)=>{
+    files.push({name:'ppt/slides/slide'+(i+1)+'.xml',data:ATL.u8(slideBodies[i])});
+    files.push({name:'ppt/slides/_rels/slide'+(i+1)+'.xml.rels',data:ATL.u8(slideRels(i,ids.slideMaps[i]))});
+  });
+  ids.slideMaps.forEach(map=>Object.keys(map).forEach(rid=>{
+    const m=map[rid];
+    const ext=(m.mime||'').includes('jpeg')?'jpg':(m.mime||'').split('/')[1]||'png';
+    files.push({name:'ppt/media/image_'+rid.replace(/\D/g,'')+'.'+ext,data:base64ToU8(m.data)});
+  }));
+  return files;
+}
+function pptxContentTypes(nSlides,imgMap){
+  let ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+   +'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+   +'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+   +'<Default Extension="xml" ContentType="application/xml"/>'
+   +'<Default Extension="png" ContentType="image/png"/><Default Extension="jpg" ContentType="image/jpeg"/><Default Extension="gif" ContentType="image/gif"/><Default Extension="webp" ContentType="image/webp"/>'
+   +'<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>'
+   +'<Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>'
+   +'<Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>'
+   +'<Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>';
+  for(let i=1;i<=nSlides;i++)ct+='<Override PartName="/ppt/slides/slide'+i+'.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>';
+  ct+='</Types>';
+  return ct;
+}
+function pptxPresentation(n){
+  let s='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+   +'<p:presentation '+PPT_NS+'><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rIdM"/></p:sldMasterIdLst><p:sldIdLst>';
+  for(let i=1;i<=n;i++)s+='<p:sldId id="'+(255+i)+'" r:id="rId'+i+'"/>';
+  s+='</p:sldIdLst><p:sldSz cx="12192000" cy="6858000" type="screen16x9"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>';
+  return s;
+}
+function pptxPresentationRels(n){
+  let r='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+   +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">';
+  for(let i=1;i<=n;i++)r+='<Relationship Id="rId'+i+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide'+i+'.xml"/>';
+  r+='<Relationship Id="rIdM" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/>';
+  r+='</Relationships>';
+  return r;
+}
+function slideRels(i,imgMap){
+  let r='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+   +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+   +'<Relationship Id="rIdL" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>';
+  Object.keys(imgMap||{}).forEach(rid=>{
+    const m=imgMap[rid];
+    const ext=(m.mime||'').includes('jpeg')?'jpg':(m.mime||'').split('/')[1]||'png';
+    r+='<Relationship Id="'+rid+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image_'+rid.replace(/\D/g,'')+'.'+ext+'"/>';
+  });
+  r+='</Relationships>';
+  return r;
+}
+function base64ToU8(b64){
+  const bin=atob(b64);const u8=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  return u8;
+}
+
+/* ---------- Парсинг PPTX ---------- */
+function kidsLocal(el,name){return Array.from(el.children||[]).filter(c=>c.localName===name)}
+function byLocal(root,name){
+  const out=[];
+  const walk=e=>{
+    for(const c of e.children||[]){
+      if(c.localName===name)out.push(c);
+      walk(c);
+    }
+  };
+  if(root&&root.children)walk(root);else if(root&&root.documentElement)walk(root.documentElement);
+  return out;
+}
+function parsePptx(files){
+  const pres=atlXmlParse(ATL.str(files.get('ppt/presentation.xml')));
+  const prels=atlXmlParse(ATL.str(files.get('ppt/_rels/presentation.xml.rels')));
+  const relMap=new Map();
+  byLocal(prels,'Relationship').forEach(r=>relMap.set(r.getAttribute('Id'),r.getAttribute('Target')));
+  const sldIdLst=kidsLocal(pres.documentElement,'sldIdLst')[0];
+  const order=[];
+  if(sldIdLst)Array.from(sldIdLst.children).forEach(el=>{
+    const rid=el.getAttribute('r:id');
+    let t=relMap.get(rid)||'';
+    t=t.replace(/^\.\.\//,'').replace(/^\//,'');
+    if(t.startsWith('ppt/slides/'))order.push(t);
+    else if(t.startsWith('slides/'))order.push('ppt/'+t);
+  });
+  if(!order.length){
+    // запасной вариант — все slideN.xml по порядку
+    Array.from(files.keys()).filter(k=>/^ppt\/slides\/slide\d+\.xml$/.test(k)).sort((a,b)=>parseInt(a.match(/\d+/)[0])-parseInt(b.match(/\d+/)[0])).forEach(k=>order.push(k));
+  }
+  const slides=order.map(idx=>{
+    const data=files.get(idx);if(!data)return null;
+    const doc=atlXmlParse(ATL.str(data));
+    const sld=newSlide();
+    const bgEl=kidsLocal(doc.documentElement,'bg')[0]||byLocal(doc,'bgPr')[0];
+    const bgP=byLocal(doc,'bg')[0];
+    if(bgP){const clr=byLocal(bgP,'srgbClr')[0];if(clr)sld.bg='#'+(clr.getAttribute('val')||'ffffff').toLowerCase()}
+    // rels слайда
+    const slidePath=idx.replace(/^\//,'');
+    const relPath=slidePath.replace('slides/','slides/_rels/')+'.rels';
+    const imgMap=new Map();
+    if(files.has(relPath)){
+      const rd=atlXmlParse(ATL.str(files.get(relPath)));
+      byLocal(rd,'Relationship').forEach(r=>{
+        if((r.getAttribute('Type')||'').endsWith('/image'))imgMap.set(r.getAttribute('Id'),r.getAttribute('Target'));
+      });
+    }
+    const spTree=byLocal(doc,'spTree')[0];
+    if(spTree){
+      Array.from(spTree.children).forEach(el=>{
+        if(el.localName==='sp'){
+          const sh={id:ATL.uid('sh'),type:'text',x:0,y:0,w:200,h:60,fill:'',paras:[]};
+          const xfrm=byLocal(el,'xfrm')[0];
+          if(xfrm){
+            const off=kidsLocal(xfrm,'off')[0],ext=kidsLocal(xfrm,'ext')[0];
+            if(off){sh.x=Math.round((parseInt(off.getAttribute('x'))||0)/PX2EMU);sh.y=Math.round((parseInt(off.getAttribute('y'))||0)/PX2EMU)}
+            if(ext){sh.w=Math.round((parseInt(ext.getAttribute('cx'))||0)/PX2EMU);sh.h=Math.round((parseInt(ext.getAttribute('cy'))||0)/PX2EMU)}
+          }
+          const geom=byLocal(el,'prstGeom')[0];
+          if(geom){const p=geom.getAttribute('prst')||'rect';sh.type=p==='ellipse'?'ellipse':'rect'}
+          const spPr=kidsLocal(el,'spPr')[0];
+          const fillEl=spPr?kidsLocal(spPr,'solidFill')[0]:null;
+          if(fillEl){const c=kidsLocal(fillEl,'srgbClr')[0];if(c)sh.fill='#'+(c.getAttribute('val')||'').toLowerCase()}
+          else if(sh.type==='rect'||sh.type==='ellipse'){
+            const ln=kidsLocal(el,'ln')[0];
+            if(ln){const lc=kidsLocal(ln,'solidFill')[0];if(lc){const c=kidsLocal(lc,'srgbClr')[0];if(c)sh.fill='#'+(c.getAttribute('val')||'').toLowerCase()}}
+          }
+          const tx=byLocal(el,'txBody')[0];
+          if(tx){
+            const paras=[];
+            kidsLocal(tx,'p').forEach(pEl=>{
+              const p={align:'left',runs:[]};
+              const pPr=kidsLocal(pEl,'pPr')[0];
+              if(pPr){const a=pPr.getAttribute('algn');if(a==='ctr')p.align='center';else if(a==='r')p.align='right'}
+              const pushRun=(t,st)=>{if(!t)return;const last=p.runs[p.runs.length-1];const key=[st.b,st.i,st.u,st.sz,st.color,st.font].join('|');if(last&&last._key===key)last.t+=t;else p.runs.push(Object.assign(blankRun(t),st,{_key:key}))};
+              const walk=(n,st)=>{
+                for(const c of n.childNodes){
+                  if(c.nodeType===3)pushRun(c.nodeValue,st);
+                  else if(c.nodeType===1){
+                    if(c.localName==='br'){pushRun('\n',st);continue}
+                    if(c.localName==='r'){
+                      const rPr=kidsLocal(c,'rPr')[0];
+                      const ns=Object.assign({},st);
+                      if(rPr){
+                        if(rPr.getAttribute('b')==='1')ns.b=1;
+                        if(rPr.getAttribute('i')==='1')ns.i=1;
+                        if(rPr.getAttribute('u'))ns.u=1;
+                        const sz=rPr.getAttribute('sz');if(sz)ns.sz=Math.round(parseInt(sz)/100*10)/10;
+                        const sf=kidsLocal(rPr,'solidFill')[0];
+                        if(sf){const cc=kidsLocal(sf,'srgbClr')[0];if(cc)ns.color='#'+(cc.getAttribute('val')||'1b2a35').toLowerCase()}
+                        const lat=kidsLocal(rPr,'latin')[0];if(lat)ns.font=lat.getAttribute('typeface')||'';
+                      }
+                      kidsLocal(c,'t').forEach(tEl=>pushRun(tEl.textContent,ns));
+                    }else walk(c,st);
+                  }
+                }
+              };
+              walk(pEl,blankStyle());
+              p.runs.forEach(r=>delete r._key);
+              if(!p.runs.length)p.runs.push(blankRun(''));
+              paras.push(p);
+            });
+            if(paras.length)sh.paras=paras;
+          }
+          sld.shapes.push(sh);
+        }else if(el.localName==='pic'){
+          const sh={id:ATL.uid('sh'),type:'image',x:0,y:0,w:200,h:150,fill:'',paras:[]};
+          const xfrm=byLocal(el,'xfrm')[0];
+          if(xfrm){
+            const off=kidsLocal(xfrm,'off')[0],ext=kidsLocal(xfrm,'ext')[0];
+            if(off){sh.x=Math.round((parseInt(off.getAttribute('x'))||0)/PX2EMU);sh.y=Math.round((parseInt(off.getAttribute('y'))||0)/PX2EMU)}
+            if(ext){sh.w=Math.round((parseInt(ext.getAttribute('cx'))||0)/PX2EMU);sh.h=Math.round((parseInt(ext.getAttribute('cy'))||0)/PX2EMU)}
+          }
+          const blip=byLocal(el,'blip')[0];
+          if(blip){
+            const rid=blip.getAttribute('r:embed');
+            let target=imgMap.get(rid);
+            if(target){
+              target=target.replace(/^\.\.\//,'');
+              const path=target.startsWith('ppt/')?target:'ppt/'+target;
+              const data=files.get(path);
+              if(data){
+                let bin='';const chunk=0x8000;
+                for(let i=0;i<data.length;i+=chunk)bin+=String.fromCharCode.apply(null,data.subarray(i,i+chunk));
+                sh.img={mime:path.endsWith('.png')?'image/png':path.endsWith('.gif')?'image/gif':path.endsWith('.webp')?'image/webp':'image/jpeg',data:btoa(bin)};
+              }
+            }
+          }
+          sld.shapes.push(sh);
+        }
+      });
+    }
+    return sld;
+  }).filter(Boolean);
+  if(!slides.length)slides.push(newSlide());
+  return slides;
+}
+
+/* ---------- Сохранение / открытие ---------- */
+async function saveAs(ext){
+  try{
+    stopEditing();
+    const base=(fileName||'Презентация').replace(/\.pptx$/i,'');
+    const name=base+'.'+ext;
+    const zip=await ATLZip.write(buildPptx());
+    atlDownload(name,zip);
+    fileName=name;fileExt=ext;
+    atl$('#atl-filename').textContent=name;
+    atlToast('Сохранено: '+name+' ('+ATL.fmtBytes(zip.length)+')');
+  }catch(e){console.error(e);atlToast('Ошибка сохранения: '+e.message,true)}
+}
+async function openFile(file){
+  try{
+    if(!file)return;
+    const bytes=await atlReadBytes(file);
+    const files=await ATLZip.read(bytes);
+    if(!files.has('ppt/presentation.xml'))throw new Error('Файл не похож на PPTX');
+    const slides=parsePptx(files);
+    state={slides,active:0,sel:null,editing:null};
+    fileName=file.name;fileExt='pptx';
+    atl$('#atl-filename').textContent=file.name;
+    renderCanvas();
+    atlToast('Открыто: '+file.name);
+  }catch(e){console.error(e);atlToast('Не удалось открыть файл: '+e.message,true)}
+}
+function newPres(){
+  state=sample();fileName='Без имени';fileExt=null;
+  atl$('#atl-filename').textContent=fileName;
+  renderCanvas();
+}
+
+/* ---------- Масштаб холста ---------- */
+function fitCanvas(){
+  const stage=atl$('#sl-stage');
+  const cv=atl$('#sl-canvas');
+  if(!stage||!cv)return;
+  const avail=stage.clientWidth-52;
+  const scale=Math.min(1,avail/960);
+  cv.style.transform='scale('+scale+')';
+  cv.style.marginBottom=(540*(scale-1))+'px'; // компенсация высоты при масштабе
+}
+
+/* ---------- Инициализация ---------- */
+function init(){
+  state=sample();
+  renderCanvas();
+  fitCanvas();
+  atl$('#atl-filename').textContent=fileName;
+  window.addEventListener('resize',fitCanvas);
+
+  bindCanvas();
+
+  // Лента: слайды
+  atl$$('#atl-ribbon [data-slide]').forEach(b=>b.addEventListener('click',()=>{
+    const a=b.getAttribute('data-slide');
+    if(a==='add')addSlide();
+    else if(a==='dup')duplicateSlide();
+    else if(a==='del')deleteSlide();
+    else if(a==='up')moveSlide(-1);
+    else if(a==='down')moveSlide(1);
+  }));
+  // Лента: фигуры
+  atl$$('#atl-ribbon [data-add]').forEach(b=>b.addEventListener('click',()=>{
+    const t=b.getAttribute('data-add');
+    if(t==='image')addImage();else addShape(t);
+  }));
+  // Лента: формат
+  atl$$('#atl-ribbon [data-fmt]').forEach(b=>b.addEventListener('mousedown',e=>e.preventDefault()));
+  atl$$('#atl-ribbon [data-fmt]').forEach(b=>b.addEventListener('click',()=>{
+    const k=b.getAttribute('data-fmt');
+    if(k==='bold')applyTextProp({b:1,__cmd:'bold'});
+    else if(k==='italic')applyTextProp({i:1,__cmd:'italic'});
+    else if(k==='underline')applyTextProp({u:1,__cmd:'underline'});
+  }));
+  const fc=atl$('#sl-color');if(fc)fc.addEventListener('input',()=>applyTextProp({color:fc.value}));
+  const fs=atl$('#sl-size');if(fs)fs.addEventListener('change',()=>applyTextSize(parseFloat(fs.value)));
+  const fill=atl$('#sl-fill');if(fill)fill.addEventListener('input',()=>{
+    const sh=selShape();if(!sh)return;sh.fill=fill.value;renderCanvas();
+  });
+  // позиция
+  ['sl-x','sl-y','sl-w','sl-h'].forEach((id,i)=>{
+    const inp=atl$('#'+id);if(!inp)return;
+    inp.addEventListener('change',()=>{
+      const sh=selShape();if(!sh)return;
+      const v=parseFloat(inp.value)||0;
+      if(i===0)sh.x=ATL.clamp(Math.round(v),0,959);
+      else if(i===1)sh.y=ATL.clamp(Math.round(v),0,539);
+      else if(i===2)sh.w=ATL.clamp(Math.round(v),20,2000);
+      else sh.h=ATL.clamp(Math.round(v),20,2000);
+      renderCanvas();
+    });
+  });
+  atl$('#sl-del').addEventListener('click',deleteShape);
+  atl$('#sl-dup').addEventListener('click',duplicateShape);
+  // фон
+  const bg=atl$('#sl-bg');if(bg){bg.value='#ffffff';bg.addEventListener('input',()=>setBg(bg.value))}
+  // клавиатура
+  atlKeys({
+    'Ctrl+S':()=>{fileExt?saveAs(fileExt):atl$('#save-menu').classList.toggle('show')},
+    'Ctrl+O':()=>atlPickFile('.pptx').then(openFile),
+    'Delete':()=>{if(state.editing)return;deleteShape()},
+  });
+  // шапка
+  atl$('#btn-new').addEventListener('click',newPres);
+  atl$('#btn-open').addEventListener('click',()=>atlPickFile('.pptx').then(openFile));
+  atl$('#btn-save').addEventListener('click',()=>{if(fileExt)saveAs(fileExt);else atl$('#save-menu').classList.toggle('show')});
+  atl$$('#save-menu [data-fmt]').forEach(b=>b.addEventListener('click',()=>{atl$('#save-menu').classList.remove('show');saveAs(b.getAttribute('data-fmt'))}));
+  document.addEventListener('click',e=>{const m=atl$('#save-menu');if(m&&!e.target.closest('.atl-drop'))m.classList.remove('show')});
+  atlDnD(openFile);
+
+  atlToast('Atlantis Office — Слайды: презентация готова. Перетащите сюда .pptx');
+}
+
+return {init};
+})();
+if(typeof document!=='undefined'){
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',P.init);
+  else P.init();
+}
+if(typeof module!=='undefined'&&module.exports){module.exports={P}}
+})();
+</script></body></html>
