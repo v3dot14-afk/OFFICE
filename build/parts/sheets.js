@@ -575,7 +575,8 @@ const S=(()=>{
     if(files.has('xl/styles.xml')){
       const d=atlXmlParse(ATL.str(files.get('xl/styles.xml')));
       const fonts=byLocal(d,'font');
-      const xfs=byLocal(d,'xf');
+      const cellXfs=byLocal(d,'cellXfs')[0];
+      const xfs=cellXfs?kidsLocal(cellXfs,'xf'):[];
       xfs.forEach((xf,i)=>{
         const fid=parseInt(xf.getAttribute('fontId')||'0',10);
         const f=fonts[fid];

@@ -13,6 +13,7 @@ let fileName='Без имени';
 let fileExt=null;        // 'docx' | 'odt' | null
 let dirty=false;
 let pendingBlock=null;   // стиль абзаца для кнопки «Обычный/Заголовок»
+function markDirty(value){dirty=!!value}
 
 function R(t,ex){return Object.assign({t:t||'',b:0,i:0,u:0,s:0,color:'',size:0,font:'',hi:''},ex||{})}
 function emptyBlock(type){return {type:type||'p',align:'left',size:0,runs:[R('')]}}
@@ -349,7 +350,7 @@ function parseDocx(files){
       let t='';
       const walk=(n)=>{
         for(const c of n.childNodes){
-          if(c.nodeType===3||c.nodeType===4)t+=c.nodeValue;
+          if(c.nodeType===3||c.nodeType===4){if(n.localName!=='t')t+=c.nodeValue}
           else if(c.nodeType===1){
             if(c.localName==='t')t+=c.textContent;
             else if(c.localName==='tab')t+='\t';
