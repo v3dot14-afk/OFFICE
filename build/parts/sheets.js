@@ -3,245 +3,6 @@
 'use strict';
 
 /* ================= Движок формул (Excel-подобный) ================= */
-const FX=(()=>{
-  function colToNum(l){let n=0;for(const ch of l.toUpperCase())n=n*26+(ch.charCodeAt(0)-64);return n-1}
-  function numToCol(n){let s='';n=n+1;while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s}
-  function parseRef(s){const m=String(s).replace(/\$/g,'').match(/^([A-Za-z]{1,3})([0-9]{1,7})$/);if(!m)return null;return {c:colToNum(m[1]),r:parseInt(m[2],10)-1}}
-  function err(msg){const e=new Error(msg);e.fxErr=msg;return e}
-
-  function tokenize(s){
-    const t=[];let i=0;
-    while(i<s.length){
-      const ch=s[i];
-      if(ch===' '||ch==='\t'||ch==='\n'){i++;continue}
-      if(ch==='"'){
-        let j=i+1,v='';
-        while(j<s.length&&s[j]!=='"'){v+=s[j++]}
-        if(s[j]!=='"')throw err('#ИМЯ?');
-        t.push({k:'str',v});i=j+1;continue;
-      }
-      if(ch==="'"){
-        let j=i+1,v='';
-        while(j<s.length&&s[j]!=="'"){v+=s[j++]}
-        if(s[j]==="'"&&s[j+1]==='!'){t.push({k:'sheet',v});i=j+2;continue}
-        if(s[j]==="'"){t.push({k:'str',v});i=j+1;continue}
-        throw err('#ИМЯ?');
-      }
-      if(/[0-9]/.test(ch)||(ch==='.'&&/[0-9]/.test(s[i+1]||''))){
-        const m=s.slice(i).match(/^\d*\.?\d+(?:[eE][+-]?\d+)?/);
-        t.push({k:'num',v:parseFloat(m[0])});i+=m[0].length;continue;
-      }
-      if(/[A-Za-zА-Яа-я_$]/.test(ch)){
-        const m=s.slice(i).match(/^\$?[A-Za-z_А-Яа-я][A-Za-z0-9_А-Яа-я.]*\d*/);
-        const name=m[0];
-        if(/^\$?[A-Za-z]{1,3}\$?[0-9]{1,7}$/.test(name)){
-          t.push({k:'ref',v:name.replace(/\$/g,'')});i+=name.length;continue;
-        }
-        t.push({k:'name',v:name});i+=name.length;continue;
-      }
-      if(ch===':'||ch==='!'||ch==='('||ch===')'||ch===','){
-        t.push({k:ch===':'?'colon':ch==='!'?'bang':ch==='('?'lp':ch===')'?'rp':'comma'});i++;continue;
-      }
-      if('+-*/%^&<>='.includes(ch)){
-        const two=s.slice(i,i+2);
-        if(['<=','>=','<>'].includes(two)){t.push({k:'op',v:two});i+=2;continue}
-        t.push({k:'op',v:ch});i++;continue;
-      }
-      throw err('#ИМЯ?');
-    }
-    return t;
-  }
-
-  /* Парсер: рекурсивный спуск */
-  function parse(tokens){
-    let pos=0;
-    const peek=()=>tokens[pos];
-    const next=()=>tokens[pos++];
-    function parseExpr(){ // сравнение
-      let left=parseAdd();
-      while(peek()&&peek().k==='op'&&['=','<>','<','>','<=','>='].includes(peek().v)){
-        const op=next().v;const right=parseAdd();
-        left={t:'cmp',op,l:left,r:right};
-      }
-      return left;
-    }
-    function parseAdd(){
-      let left=parseMul();
-      while(peek()&&peek().k==='op'&&['+','-','&'].includes(peek().v)){
-        const op=next().v;const right=parseMul();
-        left={t:'bin',op,l:left,r:right};
-      }
-      return left;
-    }
-    function parseMul(){
-      let left=parsePow();
-      while(peek()&&peek().k==='op'&&['*','/','%'].includes(peek().v)){
-        const op=next().v;const right=parsePow();
-        left={t:'bin',op,l:left,r:right};
-      }
-      return left;
-    }
-    function parsePow(){
-      let left=parseUnary();
-      while(peek()&&peek().k==='op'&&peek().v==='^'){next();left={t:'bin',op:'^',l:left,r:parseUnary()}}
-      return left;
-    }
-    function parseUnary(){
-      if(peek()&&peek().k==='op'&&(peek().v==='-'||peek().v==='+')){const op=next().v;return {t:'un',op,e:parseUnary()}}
-      return parsePostfix();
-    }
-    function parsePostfix(){
-      let e=parsePrimary();
-      while(peek()&&peek().k==='op'&&peek().v==='%'){next();e={t:'un',op:'%',e}}
-      return e;
-    }
-    function parsePrimary(){
-      const tk=peek();
-      if(!tk)throw err('#ИМЯ?');
-      if(tk.k==='num'){next();return {t:'num',v:tk.v}}
-      if(tk.k==='str'){next();return {t:'str',v:tk.v}}
-      if(tk.k==='lp'){next();const e=parseExpr();if(!peek()||peek().k!=='rp')throw err('#ИМЯ?');next();return e}
-      if(tk.k==='sheet'){
-        next();
-        return parseRefMaybe(tk.v);
-      }
-      if(tk.k==='ref'){
-        next();
-        const ref=parseRef(tk.v);
-        if(peek()&&peek().k==='colon'){
-          next();const tk2=peek();
-          if(!tk2||tk2.k!=='ref')throw err('#ИМЯ?');
-          next();
-          const ref2=parseRef(tk2.v);
-          return {t:'range',a:ref,b:ref2,sheet:null};
-        }
-        return {t:'ref',ref,sheet:null};
-      }
-      if(tk.k==='name'){
-        next();
-        const up=tk.v.toUpperCase();
-        if(up==='TRUE'||up==='FALSE')return {t:'bool',v:up==='TRUE'};
-        if(peek()&&peek().k==='lp'){
-          next();const args=[];
-          if(peek()&&peek().k==='rp'){next();return {t:'call',name:up,args}}
-          while(true){args.push(parseExpr());if(peek()&&peek().k==='comma'){next();continue}break}
-          if(!peek()||peek().k!=='rp')throw err('#ИМЯ?');
-          next();return {t:'call',name:up,args};
-        }
-        if(up==='TRUE'||up==='FALSE')return {t:'bool',v:up==='TRUE'};
-        throw err('#ИМЯ?');
-      }
-      throw err('#ИМЯ?');
-    }
-    function parseRefMaybe(sheetName){ // после 'Лист'! — ссылка
-      const tk=next();
-      if(!tk||tk.k!=='ref')throw err('#ИМЯ?');
-      const ref=parseRef(tk.v);
-      if(peek()&&peek().k==='colon'){
-        next();const tk2=next();if(!tk2||tk2.k!=='ref')throw err('#ИМЯ?');
-        return {t:'range',a:ref,b:parseRef(tk2.v),sheet:sheetName};
-      }
-      return {t:'ref',ref,sheet:sheetName};
-    }
-    const ast=parseExpr();
-    if(pos<tokens.length)throw err('#ИМЯ?');
-    return ast;
-  }
-
-  /* Вычисление */
-  const FUNCS={
-    SUM(a){let s=0;flat(a).forEach(v=>{const n=num(v);if(n!==null)s+=n});return s},
-    AVERAGE(a){const ns=flat(a).map(num).filter(v=>v!==null);if(!ns.length)throw err('#ДЕЛ/0!');return ns.reduce((x,y)=>x+y,0)/ns.length},
-    AVG(a){return FUNCS.AVERAGE(a)},
-    MIN(a){const ns=flat(a).map(num).filter(v=>v!==null);return ns.length?Math.min(...ns):0},
-    MAX(a){const ns=flat(a).map(num).filter(v=>v!==null);return ns.length?Math.max(...ns):0},
-    COUNT(a){return flat(a).map(num).filter(v=>v!==null).length},
-    COUNTA(a){return flat(a).filter(v=>v!==null&&v!=='').length},
-    IF(a){if(a.length<2)throw err('#ИМЯ?');return truth(a[0])?a[1]:a.length>2?a[2]:false},
-    ROUND(a){const n=num(a[0]),d=Math.trunc(num(a[1])||0);if(n===null)throw err('#ЗНАЧ!');const p=Math.pow(10,d);return Math.round(n*p)/p},
-    ABS(a){const n=num(a[0]);return n===null?err('#ЗНАЧ!'):Math.abs(n)},
-    SQRT(a){const n=num(a[0]);if(n===null)throw err('#ЗНАЧ!');if(n<0)throw err('#ЧИСЛО!');return Math.sqrt(n)},
-    POWER(a){const n=num(a[0]),p=num(a[1]);if(n===null||p===null)throw err('#ЗНАЧ!');return Math.pow(n,p)},
-    MOD(a){const n=num(a[0]),d=num(a[1]);if(n===null||d===null)throw err('#ЗНАЧ!');if(d===0)throw err('#ДЕЛ/0!');return n%d},
-    CONCAT(a){return flat(a).map(v=>str(v)).join('')},
-    CONCATENATE(a){return flat(a).map(v=>str(v)).join('')},
-    LEN(a){return str(a[0]??'').length},
-    UPPER(a){return str(a[0]??'').toUpperCase()},
-    LOWER(a){return str(a[0]??'').toLowerCase()},
-    LEFT(a){const s=str(a[0]??'');const n=a.length>1?Math.trunc(num(a[1])||0):1;return s.slice(0,Math.max(0,n))},
-    RIGHT(a){const s=str(a[0]??'');const n=a.length>1?Math.trunc(num(a[1])||0):1;return n<=0?'':s.slice(-n)},
-    MID(a){const s=str(a[0]??'');const st=Math.trunc(num(a[1])||0),n=Math.trunc(num(a[2])||0);if(st<1||n<0)throw err('#ЧИСЛО!');return s.slice(st-1,st-1+n)},
-    AND(a){return flat(a).every(v=>truth(v))},
-    OR(a){return flat(a).some(v=>truth(v))},
-    NOT(a){return !truth(a[0])},
-  };
-  function flat(args){const out=[];const rec=v=>{if(Array.isArray(v))v.forEach(rec);else out.push(v)};args.forEach(rec);return out}
-  function num(v){if(v===null||v===undefined||v==='')return null;if(typeof v==='number')return v;if(typeof v==='boolean')return v?1:0;if(typeof v==='string'){const n=parseFloat(v);return isNaN(n)?null:n}return null}
-  function str(v){if(v===null||v===undefined)return '';if(typeof v==='boolean')return v?'ИСТИНА':'ЛОЖЬ';return String(v)}
-  function truth(v){if(typeof v==='boolean')return v;const n=num(v);if(n!==null)return n!==0;if(typeof v==='string')return v.toLowerCase()==='истина'||v.toLowerCase()==='true';return false}
-
-  function evalNode(node,ctx){
-    switch(node.t){
-      case 'num':return node.v;
-      case 'str':return node.v;
-      case 'bool':return node.v;
-      case 'un':{
-        const v=evalNode(node.e,ctx);
-        if(node.op==='%'){const n=num(v);if(n===null)throw err('#ЗНАЧ!');return n/100}
-        const n=num(v);if(n===null)throw err('#ЗНАЧ!');
-        return node.op==='-'?-n:n;
-      }
-      case 'bin':{
-        const l=evalNode(node.l,ctx),r=evalNode(node.r,ctx);
-        if(node.op==='&')return str(l)+str(r);
-        const ln=num(l),rn=num(r);
-        if(ln===null||rn===null)throw err('#ЗНАЧ!');
-        switch(node.op){
-          case '+':return ln+rn;case '-':return ln-rn;case '*':return ln*rn;
-          case '/':if(rn===0)throw err('#ДЕЛ/0!');return ln/rn;
-          case '^':return Math.pow(ln,rn);
-        }
-      }
-      case 'cmp':{
-        const l=evalNode(node.l,ctx),r=evalNode(node.r,ctx);
-        let cmp;
-        const ln=num(l),rn=num(r);
-        if(ln!==null&&rn!==null)cmp=ln<rn?-1:ln>rn?1:0;
-        else if(typeof l==='string'&&typeof r==='string')cmp=l.toLowerCase()<r.toLowerCase()?-1:l.toLowerCase()>r.toLowerCase()?1:0;
-        else cmp=String(l)<String(r)?-1:String(l)>String(r)?1:0;
-        switch(node.op){
-          case '=':return cmp===0;case '<>':return cmp!==0;
-          case '<':return cmp<0;case '>':return cmp>0;
-          case '<=':return cmp<=0;case '>=':return cmp>=0;
-        }
-      }
-      case 'ref':return ctx.getVal(node.sheet,node.ref.c,node.ref.r);
-      case 'range':{
-        const a=node.a,b=node.b;
-        const c1=Math.min(a.c,b.c),c2=Math.max(a.c,b.c),r1=Math.min(a.r,b.r),r2=Math.max(a.r,b.r);
-        const out=[];
-        for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++)out.push(ctx.getVal(node.sheet,c,r));
-        return out;
-      }
-      case 'call':{
-        const fn=FUNCS[node.name];
-        if(!fn)throw err('#ИМЯ?');
-        const args=node.args.map(a=>evalNode(a,ctx));
-        return fn(args);
-      }
-    }
-    throw err('#ИМЯ?');
-  }
-
-  function evaluate(formula,ctx,visiting){
-    const tokens=tokenize(formula);
-    const ast=parse(tokens);
-    ctx.visiting=visiting;
-    return evalNode(ast,ctx);
-  }
-  return {evaluate,tokenize,parse,parseRef,numToCol,colToNum,err,str,num,truth};
-})();
-
 /* ================= Приложение «Таблицы» ================= */
 const S=(()=>{
   const ROWS=80,COLS=26;
@@ -427,6 +188,21 @@ const S=(()=>{
     setCell(sheet,state.sel.r,state.sel.c,null);render();
   }
 
+  function pasteCells(text){
+    const rows=text.replace(/\r\n/g,'\n').replace(/\r/g,'\n').replace(/\n$/,'').split('\n');
+    const sh=state.sheets[state.active],start=state.sel;
+    for(let dr=0;dr<rows.length;dr++){
+      const fields=rows[dr].split('\t');
+      for(let dc=0;dc<fields.length;dc++){
+        const v=fields[dc],r=start.r+dr,c=start.c+dc;
+        if(r>1048575||c>16383)continue;
+        const old=getCell(sh,r,c);
+        setCell(sh,r,c,v?{v,b:old?.b||0,i:old?.i||0,color:old?.color||'',align:old?.align||'',_val:null}:null);
+      }
+    }
+    render();atlToast('Вставлено: '+rows.length+' строк');
+  }
+
   /* ---------- Лента ---------- */
   function applyStyle(patch){
     const sheet=state.sheets[state.active];
@@ -519,7 +295,7 @@ const S=(()=>{
         const s=map.has((cell.b?1:0)+'|'+(cell.i?1:0)+'|'+(cell.align||''))?map.get((cell.b?1:0)+'|'+(cell.i?1:0)+'|'+(cell.align||'')):0;
         const sattr=s?' s="'+s+'"':'';
         if(cell.v.startsWith('=')){
-          const f=cell.v.slice(1);
+          const f=cell.v.slice(1).replace(/\b(LET|XLOOKUP|XMATCH|IFS|IFERROR|IFNA|SUMIFS|COUNTIFS|TEXTJOIN|CONCAT)\s*\(/gi,(_,fn)=>'_xlfn.'+fn.toUpperCase()+'(');
           let v='';
           const val=cell._val;
           if(typeof val==='number'&&isFinite(val))v='<v>'+val+'</v>';
@@ -616,7 +392,7 @@ const S=(()=>{
           const t=cEl.getAttribute('t');
           let v='';
           const fEl=kidsLocal(cEl,'f')[0];
-          if(fEl)v='='+fEl.textContent;
+          if(fEl)v='='+fEl.textContent.replace(/_xlfn\.(?:_xlws\.)?/gi,'');
           else if(t==='inlineStr'){const is=kidsLocal(cEl,'is')[0];v=is?is.textContent:''}
           else if(t==='s'){const vEl=kidsLocal(cEl,'v')[0];const idx=parseInt(vEl?vEl.textContent:'0',10);v=shared[idx]||''}
           else if(t==='str'){const vEl=kidsLocal(cEl,'v')[0];v=vEl?vEl.textContent:''}
@@ -720,36 +496,55 @@ const S=(()=>{
     ];
   }
   function toOdfFormula(f){
-    // A1 → [A1], A1:B2 → [A1:B2], 'Лист'!A1 → ['Лист'.A1]
-    let s=f;
-    s=s.replace(/'([^']+)'!(\$?[A-Za-z]{1,3}\$?[0-9]{1,7}):(\$?[A-Za-z]{1,3}\$?[0-9]{1,7})/g,"['$1'.$2:$3]");
-    s=s.replace(/'([^']+)'!(\$?[A-Za-z]{1,3}\$?[0-9]{1,7})/g,"['$1'.$2]");
-    s=s.replace(/(\$?[A-Za-z]{1,3}\$?[0-9]{1,7}):(\$?[A-Za-z]{1,3}\$?[0-9]{1,7})/g,'[$1:$2]');
-    let out='',i=0;
-    while(i<s.length){
-      if(s[i]==='['){const j=s.indexOf(']',i);if(j<0){out+=s.slice(i);break}out+=s.slice(i,j+1);i=j+1;continue}
-      const m=s.slice(i).match(/^\$?[A-Za-z]{1,3}\$?[0-9]{1,7}/);
-      if(m&&!/^[0-9A-Za-z_(]/.test(s.slice(i+m[0].length))){out+='['+m[0]+']';i+=m[0].length}
-      else{out+=s[i];i++}
+    const ts=FX.tokenize(f),out=[];
+    const ref=t=>t.v;
+    for(let i=0;i<ts.length;i++){
+      const t=ts[i],n=ts[i+1],n2=ts[i+2];
+      if((t.k==='sheet'||(t.k==='name'&&n?.k==='bang'))){
+        const sheet=t.k==='sheet'?t.v:t.v;
+        const first=t.k==='sheet'?ts[i+1]:ts[i+2];
+        const off=t.k==='sheet'?1:2;
+        if(first?.k==='ref'){
+          const sheetName=/^[A-Za-z_][A-Za-z0-9_]*$/.test(sheet)?sheet:"'"+sheet.replace(/'/g,"''")+"'";
+          const end=ts[i+off+1]?.k==='colon'&&ts[i+off+2]?.k==='ref';
+          out.push('['+sheetName+'.'+ref(first)+(end?':.'+ref(ts[i+off+2]):'')+']');i+=off+(end?2:0);continue;
+        }
+      }
+      if(t.k==='ref'){
+        if(n?.k==='colon'&&n2?.k==='ref'){out.push('[.'+ref(t)+':.'+ref(n2)+']');i+=2}
+        else out.push('[.'+ref(t)+']');
+      }else if(t.k==='str')out.push('"'+t.v.replace(/"/g,'""')+'"');
+      else if(t.k==='sheet')out.push("'"+t.v.replace(/'/g,"''")+"'!");
+      else if(t.k==='comma')out.push(';');
+      else if(t.k==='num'||t.k==='name'||t.k==='op')out.push(String(t.v));
+      else out.push(({lp:'(',rp:')',colon:':',bang:'!'})[t.k]||'');
     }
-    return out;
+    return out.join('');
   }
   function fromOdfFormula(f){
-    let s=String(f||'').replace(/^of:=/,'');
-    s=s.replace(/\[([^\]]+)\]/g,(m,inner)=>{
+    let s=String(f||'').replace(/^(?:of:|oooc:)?=/,'');
+    s=s.replace(/\[([^\]]+)\]/g,(_,inner)=>{
       const parts=inner.split(':');
-      const conv=p=>{
-        p=p.trim();
-        let mm=p.match(/^'([^']+)'\.(\$?[A-Za-z]{1,3}\$?[0-9]{1,7})$/);
-        if(mm)return "'"+mm[1]+"'!"+mm[2];
-        mm=p.match(/^\.(\$?[A-Za-z]{1,3}\$?[0-9]{1,7})$/);
-        if(mm)return mm[1];
-        return p.replace(/\./g,'');
+      const convert=p=>{
+        const m=p.match(/^((?:'(?:[^']|'')+'|[^.]+))\.(\$?[A-Za-z]{1,3}\$?[0-9]+)$/);
+        if(m){const name=m[1];return (name[0]==="'"?name:"'"+name+"'")+'!'+m[2]}
+        return p.replace(/^\./,'');
       };
-      if(parts.length===2)return conv(parts[0])+':'+conv(parts[1]);
-      return conv(inner);
+      const first=convert(parts[0]);
+      if(parts.length===1)return first;
+      const second=convert(parts[1]);
+      return first+':'+second.replace(/^'[^']+'!/, '');
     });
-    return s;
+    // OpenFormula stores argument separators as semicolons; do not replace text inside strings.
+    let out='',quoted=false;
+    for(let i=0;i<s.length;i++){
+      if(s[i]==='"'){
+        if(quoted&&s[i+1]==='"'){out+='""';i++;continue}
+        quoted=!quoted;
+      }
+      out+=s[i]===';'&&!quoted?',':s[i];
+    }
+    return out;
   }
   function parseOds(files){
     const content=atlXmlParse(ATL.str(files.get('content.xml')));
@@ -887,7 +682,30 @@ const S=(()=>{
       select(+td.dataset.r,+td.dataset.c);
       startEdit(atl$(`#sh-grid td[data-r="${state.sel.r}"][data-c="${state.sel.c}"]`));
     });
-    atl$('#sh-grid').addEventListener('contextmenu',e=>e.preventDefault());
+    // Clipboard: TSV / CSV copied from other spreadsheets; paste starts at active cell.
+    // Never intercept clipboard events while an input is being edited.
+    const grid=atl$('#sh-grid');
+    grid.addEventListener('copy',e=>{
+      if(editing)return;
+      const cell=getCell(state.sheets[state.active],state.sel.r,state.sel.c);
+      e.clipboardData?.setData('text/plain',cell?.v||'');e.preventDefault();
+    });
+    grid.addEventListener('paste',e=>{
+      if(editing)return;
+      const text=e.clipboardData?.getData('text/plain');if(!text)return;
+      e.preventDefault();pasteCells(text);
+    });
+    document.addEventListener('paste',e=>{
+      if(editing||document.activeElement?.matches('input,textarea,[contenteditable]'))return;
+      const text=e.clipboardData?.getData('text/plain');if(!text)return;
+      e.preventDefault();pasteCells(text);
+    });
+    document.addEventListener('copy',e=>{
+      if(editing||document.activeElement?.matches('input,textarea,[contenteditable]'))return;
+      if(window.getSelection()?.toString())return;
+      const cell=getCell(state.sheets[state.active],state.sel.r,state.sel.c);
+      e.clipboardData?.setData('text/plain',cell?.v||'');e.preventDefault();
+    });
 
     document.addEventListener('keydown',e=>{
       if(editing)return;

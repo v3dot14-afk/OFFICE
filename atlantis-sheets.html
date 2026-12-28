@@ -354,11 +354,7 @@ function atlKeys(map){ // map: {'Ctrl+S':fn,...}
   });
 }
 
-/* ============ Atlantis Office — Таблицы: XLSX + ODS + движок формул ============ */
-(function(){
-'use strict';
-
-/* ================= Движок формул (Excel-подобный) ================= */
+/* Atlantis formula engine — Excel A1 subset; no external runtime dependencies. */
 const FX=(()=>{
   function colToNum(l){let n=0;for(const ch of l.toUpperCase())n=n*26+(ch.charCodeAt(0)-64);return n-1}
   function numToCol(n){let s='';n=n+1;while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s}
@@ -369,41 +365,32 @@ const FX=(()=>{
     const t=[];let i=0;
     while(i<s.length){
       const ch=s[i];
-      if(ch===' '||ch==='\t'||ch==='\n'){i++;continue}
+      if(/\s/.test(ch)){i++;continue}
       if(ch==='"'){
-        let j=i+1,v='';
-        while(j<s.length&&s[j]!=='"'){v+=s[j++]}
-        if(s[j]!=='"')throw err('#ИМЯ?');
-        t.push({k:'str',v});i=j+1;continue;
+        let v='',closed=false;i++;
+        while(i<s.length){if(s[i]==='"'){i++;if(s[i]==='"'){v+='"';i++;continue}closed=true;break}v+=s[i++]}
+        if(!closed)throw err('#NAME?');
+        t.push({k:'str',v});continue;
       }
       if(ch==="'"){
-        let j=i+1,v='';
-        while(j<s.length&&s[j]!=="'"){v+=s[j++]}
-        if(s[j]==="'"&&s[j+1]==='!'){t.push({k:'sheet',v});i=j+2;continue}
-        if(s[j]==="'"){t.push({k:'str',v});i=j+1;continue}
-        throw err('#ИМЯ?');
+        let v='';i++;
+        while(i<s.length){if(s[i]==="'"){i++;if(s[i]==="'"){v+="'";i++;continue}break}v+=s[i++]}
+        if(s[i]!=='!')throw err('#NAME?');i++;
+        t.push({k:'sheet',v});continue;
       }
-      if(/[0-9]/.test(ch)||(ch==='.'&&/[0-9]/.test(s[i+1]||''))){
-        const m=s.slice(i).match(/^\d*\.?\d+(?:[eE][+-]?\d+)?/);
-        t.push({k:'num',v:parseFloat(m[0])});i+=m[0].length;continue;
-      }
-      if(/[A-Za-zА-Яа-я_$]/.test(ch)){
-        const m=s.slice(i).match(/^\$?[A-Za-z_А-Яа-я][A-Za-z0-9_А-Яа-я.]*\d*/);
-        const name=m[0];
-        if(/^\$?[A-Za-z]{1,3}\$?[0-9]{1,7}$/.test(name)){
-          t.push({k:'ref',v:name.replace(/\$/g,'')});i+=name.length;continue;
-        }
-        t.push({k:'name',v:name});i+=name.length;continue;
-      }
-      if(ch===':'||ch==='!'||ch==='('||ch===')'||ch===','){
-        t.push({k:ch===':'?'colon':ch==='!'?'bang':ch==='('?'lp':ch===')'?'rp':'comma'});i++;continue;
-      }
+      const number=s.slice(i).match(/^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/);
+      if(number){t.push({k:'num',v:Number(number[0])});i+=number[0].length;continue}
+      const ref=s.slice(i).match(/^\$?[A-Za-z]{1,3}\$?[1-9][0-9]{0,6}(?![A-Za-z0-9_.])/);
+      if(ref){t.push({k:'ref',v:ref[0].replace(/\$/g,'')});i+=ref[0].length;continue}
+      const name=s.slice(i).match(/^[A-Za-z_А-Яа-я][A-Za-z0-9_А-Яа-я.]*/);
+      if(name){t.push({k:'name',v:name[0]});i+=name[0].length;continue}
+      if('():!,;'.includes(ch)){t.push({k:({':':'colon','!':'bang','(':'lp',')':'rp',',':'comma',';':'comma'})[ch]});i++;continue}
       if('+-*/%^&<>='.includes(ch)){
         const two=s.slice(i,i+2);
         if(['<=','>=','<>'].includes(two)){t.push({k:'op',v:two});i+=2;continue}
-        t.push({k:'op',v:ch});i++;continue;
+        t.push({k:'op',v:ch});i++;continue
       }
-      throw err('#ИМЯ?');
+      throw err('#NAME?');
     }
     return t;
   }
@@ -414,37 +401,41 @@ const FX=(()=>{
     const peek=()=>tokens[pos];
     const next=()=>tokens[pos++];
     function parseExpr(){ // сравнение
-      let left=parseAdd();
+      let left=parseConcat();
       while(peek()&&peek().k==='op'&&['=','<>','<','>','<=','>='].includes(peek().v)){
-        const op=next().v;const right=parseAdd();
+        const op=next().v;const right=parseConcat();
         left={t:'cmp',op,l:left,r:right};
       }
       return left;
     }
+    function parseConcat(){
+      let left=parseAdd();
+      while(peek()?.v==='&'){next();left={t:'bin',op:'&',l:left,r:parseAdd()}}
+      return left;
+    }
     function parseAdd(){
       let left=parseMul();
-      while(peek()&&peek().k==='op'&&['+','-','&'].includes(peek().v)){
-        const op=next().v;const right=parseMul();
-        left={t:'bin',op,l:left,r:right};
+      while(peek()?.k==='op'&&['+','-'].includes(peek().v)){
+        const op=next().v;left={t:'bin',op,l:left,r:parseMul()};
       }
       return left;
     }
     function parseMul(){
-      let left=parsePow();
-      while(peek()&&peek().k==='op'&&['*','/','%'].includes(peek().v)){
-        const op=next().v;const right=parsePow();
+      let left=parseUnary();
+      while(peek()&&peek().k==='op'&&['*','/'].includes(peek().v)){
+        const op=next().v;const right=parseUnary();
         left={t:'bin',op,l:left,r:right};
       }
       return left;
     }
     function parsePow(){
-      let left=parseUnary();
-      while(peek()&&peek().k==='op'&&peek().v==='^'){next();left={t:'bin',op:'^',l:left,r:parseUnary()}}
+      let left=parsePostfix();
+      if(peek()?.v==='^'){next();left={t:'bin',op:'^',l:left,r:parseUnary()}}
       return left;
     }
     function parseUnary(){
-      if(peek()&&peek().k==='op'&&(peek().v==='-'||peek().v==='+')){const op=next().v;return {t:'un',op,e:parseUnary()}}
-      return parsePostfix();
+      if(peek()?.k==='op'&&['-','+'].includes(peek().v)){const op=next().v;return {t:'un',op,e:parseUnary()}}
+      return parsePow();
     }
     function parsePostfix(){
       let e=parsePrimary();
@@ -477,6 +468,7 @@ const FX=(()=>{
         next();
         const up=tk.v.toUpperCase();
         if(up==='TRUE'||up==='FALSE')return {t:'bool',v:up==='TRUE'};
+        if(peek()&&peek().k==='bang'){next();return parseRefMaybe(tk.v)}
         if(peek()&&peek().k==='lp'){
           next();const args=[];
           if(peek()&&peek().k==='rp'){next();return {t:'call',name:up,args}}
@@ -485,9 +477,9 @@ const FX=(()=>{
           next();return {t:'call',name:up,args};
         }
         if(up==='TRUE'||up==='FALSE')return {t:'bool',v:up==='TRUE'};
-        throw err('#ИМЯ?');
+        return {t:'name',v:up};
       }
-      throw err('#ИМЯ?');
+      throw err('#NAME?');
     }
     function parseRefMaybe(sheetName){ // после 'Лист'! — ссылка
       const tk=next();
@@ -504,100 +496,113 @@ const FX=(()=>{
     return ast;
   }
 
-  /* Вычисление */
-  const FUNCS={
-    SUM(a){let s=0;flat(a).forEach(v=>{const n=num(v);if(n!==null)s+=n});return s},
-    AVERAGE(a){const ns=flat(a).map(num).filter(v=>v!==null);if(!ns.length)throw err('#ДЕЛ/0!');return ns.reduce((x,y)=>x+y,0)/ns.length},
-    AVG(a){return FUNCS.AVERAGE(a)},
-    MIN(a){const ns=flat(a).map(num).filter(v=>v!==null);return ns.length?Math.min(...ns):0},
-    MAX(a){const ns=flat(a).map(num).filter(v=>v!==null);return ns.length?Math.max(...ns):0},
-    COUNT(a){return flat(a).map(num).filter(v=>v!==null).length},
-    COUNTA(a){return flat(a).filter(v=>v!==null&&v!=='').length},
-    IF(a){if(a.length<2)throw err('#ИМЯ?');return truth(a[0])?a[1]:a.length>2?a[2]:false},
-    ROUND(a){const n=num(a[0]),d=Math.trunc(num(a[1])||0);if(n===null)throw err('#ЗНАЧ!');const p=Math.pow(10,d);return Math.round(n*p)/p},
-    ABS(a){const n=num(a[0]);return n===null?err('#ЗНАЧ!'):Math.abs(n)},
-    SQRT(a){const n=num(a[0]);if(n===null)throw err('#ЗНАЧ!');if(n<0)throw err('#ЧИСЛО!');return Math.sqrt(n)},
-    POWER(a){const n=num(a[0]),p=num(a[1]);if(n===null||p===null)throw err('#ЗНАЧ!');return Math.pow(n,p)},
-    MOD(a){const n=num(a[0]),d=num(a[1]);if(n===null||d===null)throw err('#ЗНАЧ!');if(d===0)throw err('#ДЕЛ/0!');return n%d},
-    CONCAT(a){return flat(a).map(v=>str(v)).join('')},
-    CONCATENATE(a){return flat(a).map(v=>str(v)).join('')},
-    LEN(a){return str(a[0]??'').length},
-    UPPER(a){return str(a[0]??'').toUpperCase()},
-    LOWER(a){return str(a[0]??'').toLowerCase()},
-    LEFT(a){const s=str(a[0]??'');const n=a.length>1?Math.trunc(num(a[1])||0):1;return s.slice(0,Math.max(0,n))},
-    RIGHT(a){const s=str(a[0]??'');const n=a.length>1?Math.trunc(num(a[1])||0):1;return n<=0?'':s.slice(-n)},
-    MID(a){const s=str(a[0]??'');const st=Math.trunc(num(a[1])||0),n=Math.trunc(num(a[2])||0);if(st<1||n<0)throw err('#ЧИСЛО!');return s.slice(st-1,st-1+n)},
-    AND(a){return flat(a).every(v=>truth(v))},
-    OR(a){return flat(a).some(v=>truth(v))},
-    NOT(a){return !truth(a[0])},
+  /* Evaluator: errors are exceptions, never numeric values. Ranges remain rectangular. */
+  function flat(xs){return xs.flatMap(x=>Array.isArray(x)?flat(x):[x])}
+  function num(x){if(x==null||x==='')return null;if(typeof x==='number')return x;if(typeof x==='boolean')return x?1:0;if(typeof x==='string'&&/^\s*[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s*$/i.test(x))return Number(x);return null}
+  function number(x){const n=num(x);if(n!==null)return n;if(x==null||x==='')return 0;throw err('#VALUE!')}
+  function str(x){return x==null?'':typeof x==='boolean'?(x?'TRUE':'FALSE'):String(x)}
+  function truth(x){if(typeof x==='boolean')return x;if(x==null||x==='')return false;if(typeof x==='string'&&!/^\s*[+-]?(?:\d+\.?\d*|\.\d+)\s*$/.test(x))throw err('#VALUE!');return number(x)!==0}
+  function scalar(x){return Array.isArray(x)?scalar(x[0]):x}
+  function compare(a,b){a=scalar(a);b=scalar(b);const an=num(a),bn=num(b);if(an!==null&&bn!==null)return Math.sign(an-bn);return String(a??'').toLowerCase().localeCompare(String(b??'').toLowerCase())}
+  function criteria(value,criterion){
+    const match=String(criterion??'').match(/^(<=|>=|<>|=|<|>)(.*)$/);
+    const op=match?match[1]:'=',target=match?match[2]:criterion;
+    if(typeof target==='string'&&/[?*]/.test(target)&&['=','<>'].includes(op)){
+      const pat='^'+target.split(/(~[?*]|[?*])/).map(x=>x==='*'?'.*':x==='?'?'.':x.startsWith('~')?x.slice(1).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'):x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('')+'$';
+      const ok=new RegExp(pat,'i').test(str(value));return op==='='?ok:!ok;
+    }
+    const c=compare(value,target);return ({'=':c===0,'<>':c!==0,'<':c<0,'>':c>0,'<=':c<=0,'>=':c>=0})[op]
+  }
+  function need(args,n){if(args.length<n)throw err('#VALUE!')}
+  function lookup(v,arr,exact=true,reverse=false){
+    const xs=flat([arr]);const positions=[...xs.keys()];if(reverse)positions.reverse();
+    let candidate=-1;
+    for(const i of positions){if(compare(xs[i],v)===0)return i;if(!exact&&compare(xs[i],v)<0)candidate=i}
+    return candidate;
+  }
+  const F={
+    SUM:a=>flat(a).reduce((s,v)=>s+(typeof v==='number'?v:0),0),
+    AVERAGE:a=>{const ns=flat(a).filter(v=>typeof v==='number');if(!ns.length)throw err('#DIV/0!');return ns.reduce((s,n)=>s+n,0)/ns.length},
+    MIN:a=>{const v=flat(a).filter(x=>typeof x==='number');return v.length?Math.min(...v):0},
+    MAX:a=>{const v=flat(a).filter(x=>typeof x==='number');return v.length?Math.max(...v):0},
+    COUNT:a=>flat(a).filter(x=>typeof x==='number').length,
+    COUNTA:a=>flat(a).filter(x=>x!==null&&x!=='').length,
+    PRODUCT:a=>flat(a).filter(x=>typeof x==='number').reduce((s,n)=>s*n,1),
+    ROUND:a=>{need(a,2);const p=10**number(a[1]),v=number(a[0])*p;return (v<0?-Math.round(-v):Math.round(v))/p},
+    ROUNDUP:a=>{need(a,2);const p=10**number(a[1]),v=number(a[0])*p;return Math.sign(v)*Math.ceil(Math.abs(v))/p},
+    ROUNDDOWN:a=>{need(a,2);const p=10**number(a[1]),v=number(a[0])*p;return Math.trunc(v)/p},
+    INT:a=>Math.floor(number(a[0])),ABS:a=>Math.abs(number(a[0])),
+    SQRT:a=>{const n=number(a[0]);if(n<0)throw err('#NUM!');return Math.sqrt(n)},
+    POWER:a=>number(a[0])**number(a[1]),
+    MOD:a=>{const d=number(a[1]);if(!d)throw err('#DIV/0!');return number(a[0])-d*Math.floor(number(a[0])/d)},
+    LEN:a=>str(a[0]).length,UPPER:a=>str(a[0]).toUpperCase(),LOWER:a=>str(a[0]).toLowerCase(),
+    TRIM:a=>str(a[0]).trim().replace(/ +/g,' '),
+    LEFT:a=>{const n=a.length>1?number(a[1]):1;if(n<0)throw err('#VALUE!');return str(a[0]).slice(0,n)},
+    RIGHT:a=>{const n=a.length>1?number(a[1]):1;if(n<0)throw err('#VALUE!');return n?str(a[0]).slice(-n):''},
+    MID:a=>{need(a,3);const st=number(a[1]),n=number(a[2]);if(st<1||n<0)throw err('#VALUE!');return str(a[0]).slice(st-1,st-1+n)},
+    SUBSTITUTE:a=>{need(a,3);return str(a[0]).split(str(a[1])).join(str(a[2]))},
+    CONCAT:a=>flat(a).map(str).join(''),CONCATENATE:a=>flat(a).map(str).join(''),
+    TEXTJOIN:a=>{need(a,3);const vals=flat(a.slice(2)).map(str);return (truth(a[1])?vals.filter(Boolean):vals).join(str(a[0]))},
+    AND:a=>flat(a).every(truth),OR:a=>flat(a).some(truth),NOT:a=>!truth(a[0]),
+    COUNTIF:a=>{need(a,2);return flat([a[0]]).filter(x=>criteria(x,scalar(a[1]))).length},
+    SUMIF:a=>{need(a,2);const test=flat([a[0]]),values=flat([a[2]??a[0]]);return test.reduce((sum,v,i)=>sum+(criteria(v,scalar(a[1]))?(num(values[i])??0):0),0)},
+    AVERAGEIF:a=>{need(a,2);const test=flat([a[0]]),values=flat([a[2]??a[0]]);const nums=test.flatMap((v,i)=>criteria(v,scalar(a[1]))&&typeof values[i]==='number'?[values[i]]:[]);if(!nums.length)throw err('#DIV/0!');return nums.reduce((x,y)=>x+y,0)/nums.length},
+    COUNTIFS:a=>{if(a.length<2||a.length%2)throw err('#VALUE!');const ranges=a.filter((_,i)=>i%2===0).map(v=>flat([v]));if(ranges.some(r=>r.length!==ranges[0].length))throw err('#VALUE!');return ranges[0].filter((_,i)=>ranges.every((range,j)=>criteria(range[i],scalar(a[j*2+1])))).length},
+    SUMIFS:a=>{if(a.length<3||a.length%2!==1)throw err('#VALUE!');const values=flat([a[0]]);const ranges=a.slice(1).filter((_,i)=>i%2===0).map(v=>flat([v]));if(ranges.some(r=>r.length!==values.length))throw err('#VALUE!');return values.reduce((sum,v,i)=>sum+(ranges.every((range,j)=>criteria(range[i],scalar(a[j*2+2])))?(num(v)??0):0),0)},
+    MATCH:a=>{need(a,2);const mode=a.length>2?number(a[2]):1;const ix=lookup(scalar(a[0]),a[1],mode===0);if(ix<0)throw err('#N/A');return ix+1},
+    XMATCH:a=>{need(a,2);const ix=lookup(scalar(a[0]),a[1],a.length<3||number(a[2])===0,a.length>3&&number(a[3])===-1);if(ix<0)throw err('#N/A');return ix+1},
+    INDEX:a=>{need(a,2);const rows=Array.isArray(a[0])?a[0]:[a[0]],r=number(a[1]),c=a.length>2?number(a[2]):1;const row=rows[r-1];const result=Array.isArray(row)?row[c-1]:c===1?row:null;if(result===undefined||result===null)throw err('#REF!');return result},
+    VLOOKUP:a=>{need(a,3);const rows=a[1];if(!Array.isArray(rows))throw err('#VALUE!');const c=number(a[2])-1;if(c<0||!Number.isInteger(c))throw err('#VALUE!');const ix=lookup(scalar(a[0]),rows.map(r=>Array.isArray(r)?r[0]:r),a.length>3&&!truth(a[3]));if(ix<0)throw err('#N/A');if(c>= (Array.isArray(rows[ix])?rows[ix].length:1))throw err('#REF!');return Array.isArray(rows[ix])?rows[ix][c]:rows[ix]},
+    XLOOKUP:a=>{need(a,3);const mode=a.length<5?0:number(a[4]);if(![0,-1].includes(mode))throw err('#VALUE!');const ix=lookup(scalar(a[0]),a[1],mode===0,a.length>5&&number(a[5])===-1);if(ix<0){if(a.length>3)return a[3];throw err('#N/A')}const ret=flat([a[2]]);if(ix>=ret.length)throw err('#VALUE!');return ret[ix]},
   };
-  function flat(args){const out=[];const rec=v=>{if(Array.isArray(v))v.forEach(rec);else out.push(v)};args.forEach(rec);return out}
-  function num(v){if(v===null||v===undefined||v==='')return null;if(typeof v==='number')return v;if(typeof v==='boolean')return v?1:0;if(typeof v==='string'){const n=parseFloat(v);return isNaN(n)?null:n}return null}
-  function str(v){if(v===null||v===undefined)return '';if(typeof v==='boolean')return v?'ИСТИНА':'ЛОЖЬ';return String(v)}
-  function truth(v){if(typeof v==='boolean')return v;const n=num(v);if(n!==null)return n!==0;if(typeof v==='string')return v.toLowerCase()==='истина'||v.toLowerCase()==='true';return false}
-
   function evalNode(node,ctx){
     switch(node.t){
-      case 'num':return node.v;
-      case 'str':return node.v;
-      case 'bool':return node.v;
-      case 'un':{
-        const v=evalNode(node.e,ctx);
-        if(node.op==='%'){const n=num(v);if(n===null)throw err('#ЗНАЧ!');return n/100}
-        const n=num(v);if(n===null)throw err('#ЗНАЧ!');
-        return node.op==='-'?-n:n;
-      }
+      case 'num':case 'str':case 'bool':return node.v;
+      case 'name':{const v=ctx.names?.[node.v];if(v===undefined)throw err('#NAME?');return v}
+      case 'un':{const v=number(scalar(evalNode(node.e,ctx)));return node.op==='-'?-v:node.op==='%'?v/100:v}
       case 'bin':{
-        const l=evalNode(node.l,ctx),r=evalNode(node.r,ctx);
+        const l=scalar(evalNode(node.l,ctx)),r=scalar(evalNode(node.r,ctx));
         if(node.op==='&')return str(l)+str(r);
-        const ln=num(l),rn=num(r);
-        if(ln===null||rn===null)throw err('#ЗНАЧ!');
-        switch(node.op){
-          case '+':return ln+rn;case '-':return ln-rn;case '*':return ln*rn;
-          case '/':if(rn===0)throw err('#ДЕЛ/0!');return ln/rn;
-          case '^':return Math.pow(ln,rn);
-        }
+        const x=number(l),y=number(r);
+        switch(node.op){case '+':return x+y;case '-':return x-y;case '*':return x*y;
+          case '/':if(y===0)throw err('#DIV/0!');return x/y;
+          case '^':return x**y}
+        throw err('#VALUE!');
       }
-      case 'cmp':{
-        const l=evalNode(node.l,ctx),r=evalNode(node.r,ctx);
-        let cmp;
-        const ln=num(l),rn=num(r);
-        if(ln!==null&&rn!==null)cmp=ln<rn?-1:ln>rn?1:0;
-        else if(typeof l==='string'&&typeof r==='string')cmp=l.toLowerCase()<r.toLowerCase()?-1:l.toLowerCase()>r.toLowerCase()?1:0;
-        else cmp=String(l)<String(r)?-1:String(l)>String(r)?1:0;
-        switch(node.op){
-          case '=':return cmp===0;case '<>':return cmp!==0;
-          case '<':return cmp<0;case '>':return cmp>0;
-          case '<=':return cmp<=0;case '>=':return cmp>=0;
-        }
-      }
+      case 'cmp':{const c=compare(evalNode(node.l,ctx),evalNode(node.r,ctx));return ({'=':c===0,'<>':c!==0,'<':c<0,'>':c>0,'<=':c<=0,'>=':c>=0})[node.op]}
       case 'ref':return ctx.getVal(node.sheet,node.ref.c,node.ref.r);
       case 'range':{
-        const a=node.a,b=node.b;
-        const c1=Math.min(a.c,b.c),c2=Math.max(a.c,b.c),r1=Math.min(a.r,b.r),r2=Math.max(a.r,b.r);
-        const out=[];
-        for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++)out.push(ctx.getVal(node.sheet,c,r));
-        return out;
+        const a=node.a,b=node.b,out=[];
+        const r1=Math.min(a.r,b.r),r2=Math.max(a.r,b.r),c1=Math.min(a.c,b.c),c2=Math.max(a.c,b.c);
+        if((r2-r1+1)*(c2-c1+1)>100000)throw err('#NUM!');
+        for(let r=r1;r<=r2;r++){const row=[];for(let c=c1;c<=c2;c++)row.push(ctx.getVal(node.sheet,c,r));out.push(row)}return out;
       }
       case 'call':{
-        const fn=FUNCS[node.name];
-        if(!fn)throw err('#ИМЯ?');
-        const args=node.args.map(a=>evalNode(a,ctx));
-        return fn(args);
+        const n=node.name.replace(/^_XLFN\.(?:_XLWS\.)?/,'');
+        const args=node.args;
+        if(n==='IF'){need(args,2);return truth(evalNode(args[0],ctx))?evalNode(args[1],ctx):args[2]?evalNode(args[2],ctx):false}
+        if(n==='IFERROR'||n==='IFNA'){need(args,2);try{return evalNode(args[0],ctx)}catch(e){if(e.fxErr&&(n==='IFERROR'||e.fxErr==='#N/A'))return evalNode(args[1],ctx);throw e}}
+        if(n==='IFS'){for(let i=0;i<args.length;i+=2){if(i+1>=args.length)throw err('#VALUE!');if(truth(evalNode(args[i],ctx)))return evalNode(args[i+1],ctx)}throw err('#N/A')}
+        if(n==='LET'){
+          if(args.length<3||args.length%2!==1)throw err('#VALUE!');const names=Object.create(ctx.names||null);
+          for(let i=0;i<args.length-1;i+=2){if(args[i].t!=='name')throw err('#NAME?');names[args[i].v]=evalNode(args[i+1],{...ctx,names})}
+          return evalNode(args.at(-1),{...ctx,names});
+        }
+        const fn=Object.hasOwn(F,n)?F[n]:null;if(!fn)throw err('#NAME?');
+        return fn(args.map(a=>evalNode(a,ctx)));
       }
     }
-    throw err('#ИМЯ?');
+    throw err('#NAME?');
   }
-
-  function evaluate(formula,ctx,visiting){
-    const tokens=tokenize(formula);
-    const ast=parse(tokens);
-    ctx.visiting=visiting;
-    return evalNode(ast,ctx);
-  }
+  function evaluate(formula,ctx){return evalNode(parse(tokenize(formula)),ctx)}
   return {evaluate,tokenize,parse,parseRef,numToCol,colToNum,err,str,num,truth};
 })();
 
+/* ============ Atlantis Office — Таблицы: XLSX + ODS + движок формул ============ */
+(function(){
+'use strict';
+
+/* ================= Движок формул (Excel-подобный) ================= */
 /* ================= Приложение «Таблицы» ================= */
 const S=(()=>{
   const ROWS=80,COLS=26;
@@ -783,6 +788,21 @@ const S=(()=>{
     setCell(sheet,state.sel.r,state.sel.c,null);render();
   }
 
+  function pasteCells(text){
+    const rows=text.replace(/\r\n/g,'\n').replace(/\r/g,'\n').replace(/\n$/,'').split('\n');
+    const sh=state.sheets[state.active],start=state.sel;
+    for(let dr=0;dr<rows.length;dr++){
+      const fields=rows[dr].split('\t');
+      for(let dc=0;dc<fields.length;dc++){
+        const v=fields[dc],r=start.r+dr,c=start.c+dc;
+        if(r>1048575||c>16383)continue;
+        const old=getCell(sh,r,c);
+        setCell(sh,r,c,v?{v,b:old?.b||0,i:old?.i||0,color:old?.color||'',align:old?.align||'',_val:null}:null);
+      }
+    }
+    render();atlToast('Вставлено: '+rows.length+' строк');
+  }
+
   /* ---------- Лента ---------- */
   function applyStyle(patch){
     const sheet=state.sheets[state.active];
@@ -875,7 +895,7 @@ const S=(()=>{
         const s=map.has((cell.b?1:0)+'|'+(cell.i?1:0)+'|'+(cell.align||''))?map.get((cell.b?1:0)+'|'+(cell.i?1:0)+'|'+(cell.align||'')):0;
         const sattr=s?' s="'+s+'"':'';
         if(cell.v.startsWith('=')){
-          const f=cell.v.slice(1);
+          const f=cell.v.slice(1).replace(/\b(LET|XLOOKUP|XMATCH|IFS|IFERROR|IFNA|SUMIFS|COUNTIFS|TEXTJOIN|CONCAT)\s*\(/gi,(_,fn)=>'_xlfn.'+fn.toUpperCase()+'(');
           let v='';
           const val=cell._val;
           if(typeof val==='number'&&isFinite(val))v='<v>'+val+'</v>';
@@ -972,7 +992,7 @@ const S=(()=>{
           const t=cEl.getAttribute('t');
           let v='';
           const fEl=kidsLocal(cEl,'f')[0];
-          if(fEl)v='='+fEl.textContent;
+          if(fEl)v='='+fEl.textContent.replace(/_xlfn\.(?:_xlws\.)?/gi,'');
           else if(t==='inlineStr'){const is=kidsLocal(cEl,'is')[0];v=is?is.textContent:''}
           else if(t==='s'){const vEl=kidsLocal(cEl,'v')[0];const idx=parseInt(vEl?vEl.textContent:'0',10);v=shared[idx]||''}
           else if(t==='str'){const vEl=kidsLocal(cEl,'v')[0];v=vEl?vEl.textContent:''}
@@ -1076,36 +1096,55 @@ const S=(()=>{
     ];
   }
   function toOdfFormula(f){
-    // A1 → [A1], A1:B2 → [A1:B2], 'Лист'!A1 → ['Лист'.A1]
-    let s=f;
-    s=s.replace(/'([^']+)'!(\$?[A-Za-z]{1,3}\$?[0-9]{1,7}):(\$?[A-Za-z]{1,3}\$?[0-9]{1,7})/g,"['$1'.$2:$3]");
-    s=s.replace(/'([^']+)'!(\$?[A-Za-z]{1,3}\$?[0-9]{1,7})/g,"['$1'.$2]");
-    s=s.replace(/(\$?[A-Za-z]{1,3}\$?[0-9]{1,7}):(\$?[A-Za-z]{1,3}\$?[0-9]{1,7})/g,'[$1:$2]');
-    let out='',i=0;
-    while(i<s.length){
-      if(s[i]==='['){const j=s.indexOf(']',i);if(j<0){out+=s.slice(i);break}out+=s.slice(i,j+1);i=j+1;continue}
-      const m=s.slice(i).match(/^\$?[A-Za-z]{1,3}\$?[0-9]{1,7}/);
-      if(m&&!/^[0-9A-Za-z_(]/.test(s.slice(i+m[0].length))){out+='['+m[0]+']';i+=m[0].length}
-      else{out+=s[i];i++}
+    const ts=FX.tokenize(f),out=[];
+    const ref=t=>t.v;
+    for(let i=0;i<ts.length;i++){
+      const t=ts[i],n=ts[i+1],n2=ts[i+2];
+      if((t.k==='sheet'||(t.k==='name'&&n?.k==='bang'))){
+        const sheet=t.k==='sheet'?t.v:t.v;
+        const first=t.k==='sheet'?ts[i+1]:ts[i+2];
+        const off=t.k==='sheet'?1:2;
+        if(first?.k==='ref'){
+          const sheetName=/^[A-Za-z_][A-Za-z0-9_]*$/.test(sheet)?sheet:"'"+sheet.replace(/'/g,"''")+"'";
+          const end=ts[i+off+1]?.k==='colon'&&ts[i+off+2]?.k==='ref';
+          out.push('['+sheetName+'.'+ref(first)+(end?':.'+ref(ts[i+off+2]):'')+']');i+=off+(end?2:0);continue;
+        }
+      }
+      if(t.k==='ref'){
+        if(n?.k==='colon'&&n2?.k==='ref'){out.push('[.'+ref(t)+':.'+ref(n2)+']');i+=2}
+        else out.push('[.'+ref(t)+']');
+      }else if(t.k==='str')out.push('"'+t.v.replace(/"/g,'""')+'"');
+      else if(t.k==='sheet')out.push("'"+t.v.replace(/'/g,"''")+"'!");
+      else if(t.k==='comma')out.push(';');
+      else if(t.k==='num'||t.k==='name'||t.k==='op')out.push(String(t.v));
+      else out.push(({lp:'(',rp:')',colon:':',bang:'!'})[t.k]||'');
     }
-    return out;
+    return out.join('');
   }
   function fromOdfFormula(f){
-    let s=String(f||'').replace(/^of:=/,'');
-    s=s.replace(/\[([^\]]+)\]/g,(m,inner)=>{
+    let s=String(f||'').replace(/^(?:of:|oooc:)?=/,'');
+    s=s.replace(/\[([^\]]+)\]/g,(_,inner)=>{
       const parts=inner.split(':');
-      const conv=p=>{
-        p=p.trim();
-        let mm=p.match(/^'([^']+)'\.(\$?[A-Za-z]{1,3}\$?[0-9]{1,7})$/);
-        if(mm)return "'"+mm[1]+"'!"+mm[2];
-        mm=p.match(/^\.(\$?[A-Za-z]{1,3}\$?[0-9]{1,7})$/);
-        if(mm)return mm[1];
-        return p.replace(/\./g,'');
+      const convert=p=>{
+        const m=p.match(/^((?:'(?:[^']|'')+'|[^.]+))\.(\$?[A-Za-z]{1,3}\$?[0-9]+)$/);
+        if(m){const name=m[1];return (name[0]==="'"?name:"'"+name+"'")+'!'+m[2]}
+        return p.replace(/^\./,'');
       };
-      if(parts.length===2)return conv(parts[0])+':'+conv(parts[1]);
-      return conv(inner);
+      const first=convert(parts[0]);
+      if(parts.length===1)return first;
+      const second=convert(parts[1]);
+      return first+':'+second.replace(/^'[^']+'!/, '');
     });
-    return s;
+    // OpenFormula stores argument separators as semicolons; do not replace text inside strings.
+    let out='',quoted=false;
+    for(let i=0;i<s.length;i++){
+      if(s[i]==='"'){
+        if(quoted&&s[i+1]==='"'){out+='""';i++;continue}
+        quoted=!quoted;
+      }
+      out+=s[i]===';'&&!quoted?',':s[i];
+    }
+    return out;
   }
   function parseOds(files){
     const content=atlXmlParse(ATL.str(files.get('content.xml')));
@@ -1243,7 +1282,30 @@ const S=(()=>{
       select(+td.dataset.r,+td.dataset.c);
       startEdit(atl$(`#sh-grid td[data-r="${state.sel.r}"][data-c="${state.sel.c}"]`));
     });
-    atl$('#sh-grid').addEventListener('contextmenu',e=>e.preventDefault());
+    // Clipboard: TSV / CSV copied from other spreadsheets; paste starts at active cell.
+    // Never intercept clipboard events while an input is being edited.
+    const grid=atl$('#sh-grid');
+    grid.addEventListener('copy',e=>{
+      if(editing)return;
+      const cell=getCell(state.sheets[state.active],state.sel.r,state.sel.c);
+      e.clipboardData?.setData('text/plain',cell?.v||'');e.preventDefault();
+    });
+    grid.addEventListener('paste',e=>{
+      if(editing)return;
+      const text=e.clipboardData?.getData('text/plain');if(!text)return;
+      e.preventDefault();pasteCells(text);
+    });
+    document.addEventListener('paste',e=>{
+      if(editing||document.activeElement?.matches('input,textarea,[contenteditable]'))return;
+      const text=e.clipboardData?.getData('text/plain');if(!text)return;
+      e.preventDefault();pasteCells(text);
+    });
+    document.addEventListener('copy',e=>{
+      if(editing||document.activeElement?.matches('input,textarea,[contenteditable]'))return;
+      if(window.getSelection()?.toString())return;
+      const cell=getCell(state.sheets[state.active],state.sel.r,state.sel.c);
+      e.clipboardData?.setData('text/plain',cell?.v||'');e.preventDefault();
+    });
 
     document.addEventListener('keydown',e=>{
       if(editing)return;
