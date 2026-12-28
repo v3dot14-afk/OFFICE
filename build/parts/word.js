@@ -13,6 +13,8 @@ let fileName='Без имени';
 let fileExt=null;        // 'docx' | 'odt' | null
 let dirty=false;
 let importRisks=null;
+let sourcePackage=null, sourceDocMeta=null;
+let opaqueBlocks=new Map();
 let pendingBlock=null;   // стиль абзаца для кнопки «Обычный/Заголовок»
 function markDirty(value){dirty=!!value}
 
@@ -50,6 +52,10 @@ function runToEl(r){
   return s;
 }
 function blockToEl(b){
+  if(b.type==='opaque'){
+    const box=document.createElement('div');box.className='atl-opaque';box.contentEditable='false';
+    box.dataset.opaque=b.id;box.textContent='▧ '+b.label+' — сохраняется без редактирования';return box;
+  }
   const el=document.createElement(b.type==='h1'?'h1':b.type==='h2'?'h2':'p');
   if(b.type==='li')el.classList.add('atl-li');
   if(b.align&&b.align!=='left')el.style.textAlign=b.align;
@@ -130,6 +136,7 @@ function domToModel(){
   const page=atl$('#atl-page');
   model=[];
   const consume=(el)=>{
+    if(el.dataset?.opaque){const original=opaqueBlocks.get(el.dataset.opaque);if(original)model.push(original);return}
     if((el.localName||'').toLowerCase()==='ul'||(el.localName||'').toLowerCase()==='ol'){
       Array.from(el.children).forEach(li=>{if((li.localName||'').toLowerCase()==='li'){model.push(blockFromEl(li));model[model.length-1].type='li'}});
       return;
@@ -144,7 +151,7 @@ function domToModel(){
 }
 
 /* ---------- Статус ---------- */
-function docText(){return model.map(b=>b.runs.map(r=>r.t).join('')).join('\n')}
+function docText(){return model.map(b=>b.runs?.map(r=>r.t).join('')||'').join('\n')}
 function updateStatus(){
   const t=docText();
   const words=t.split(/\s+/).filter(Boolean).length;
@@ -267,6 +274,7 @@ function docxRun(r){
   return '<w:r>'+(pr.length?'<w:rPr>'+pr.join('')+'</w:rPr>':'')+docxRunContent(r.t)+'</w:r>';
 }
 function docxBlock(b){
+  if(b.type==='opaque')return b.xml;
   const pPr=[];
   if(b.type==='h1')pPr.push('<w:pStyle w:val="Heading1"/>');
   else if(b.type==='h2')pPr.push('<w:pStyle w:val="Heading2"/>');
@@ -302,11 +310,13 @@ const DOCX_DOC_RELS='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
 +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
 +'</Relationships>';
 
-function buildDocx(mdl){
+function buildDocx(mdl,meta=null){
+  const root=meta?.namespaces||'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+  const section=meta?.section||'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>';
   const xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-   +'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>'
+   +'<w:document '+root+'><w:body>'
    +mdl.map(docxBlock).join('')
-   +'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>'
+   +section
    +'</w:body></w:document>';
   return [
     {name:'[Content_Types].xml',data:ATL.u8(DOCX_CONTENT_TYPES)},
@@ -317,8 +327,28 @@ function buildDocx(mdl){
   ];
 }
 
+function docxMeta(doc){
+  const attrs=Array.from(doc.documentElement.attributes).filter(a=>a.name==='xmlns'||a.name.startsWith('xmlns:'));
+  const namespaces=attrs.map(a=>a.name+'="'+ATL.escXml(a.value)+'"').join(' ');
+  const body=byLocal(doc,'body')[0];
+  const section=body?kidsLocal(body,'sectPr')[0]:null;
+  return {namespaces,section:section?new XMLSerializer().serializeToString(section):null};
+}
+function opaqueDocx(node,label){
+  const block={id:ATL.uid('block'),type:'opaque',label,xml:new XMLSerializer().serializeToString(node),runs:[R('')]};
+  opaqueBlocks.set(block.id,block);
+  return block;
+}
+function mergeDocx(source,generated){
+  const xml=generated.find(f=>f.name==='word/document.xml');
+  const files=[];
+  for(const [name,data] of source)files.push({name,data:name===xml.name?xml.data:data});
+  if(!source.has(xml.name))files.push(xml);
+  return files;
+}
 function parseDocx(files){
   const doc=atlXmlParse(ATL.str(files.get('word/document.xml')));
+  sourceDocMeta=docxMeta(doc);opaqueBlocks=new Map();
   const body=byLocal(doc,'body')[0]||doc.documentElement;
   const mdl=[];
   const HL={yellow:'#ffff00',green:'#00ff00',cyan:'#00ffff',magenta:'#ff00ff',blue:'#0000ff',red:'#ff0000',darkblue:'#00008b',darkcyan:'#008b8b',darkred:'#8b0000',darkyellow:'#8b8b00',darkgray:'#a9a9a9',lightgray:'#d3d3d3',black:'#000000',white:'#ffffff'};
@@ -373,7 +403,13 @@ function parseDocx(files){
     if(!b.runs.length)b.runs.push(R(''));
     return b;
   };
-  byLocal(body,'p').forEach(p=>mdl.push(paraFromEl(p)));
+  Array.from(body.children).forEach(child=>{
+    if(child.localName==='sectPr')return;
+    if(child.localName==='p'){
+      const special=byLocal(child,'drawing').length||byLocal(child,'pict').length||byLocal(child,'object').length||byLocal(child,'sdt').length||byLocal(child,'hyperlink').length||byLocal(child,'ins').length||byLocal(child,'del').length;
+      mdl.push(special?opaqueDocx(child,'Абзац с объектом или ссылкой'):paraFromEl(child));
+    }else mdl.push(opaqueDocx(child,child.localName==='tbl'?'Таблица':'Элемент документа'));
+  });
   if(!mdl.length)mdl.push(emptyBlock('p'));
   return mdl;
 }
@@ -447,6 +483,7 @@ function buildOdt(mdl){
     return out.join('');
   }
   function blockXml(b){
+    if(b.type==='opaque')return '<text:p>'+ATL.escXml('[Неподдерживаемый объект DOCX: '+b.label+']')+'</text:p>';
     const runs=b.runs.map(spanXml).join('');
     if(b.type==='li'){
       return '<text:list text:style-name="L_bullet"><text:list-item><text:p text:style-name="P_bullet">'+runs+'</text:p></text:list-item></text:list>';
@@ -635,7 +672,8 @@ async function saveAs(ext){
     if(importRisks!==null&&!await atlConfirmImportSave(importRisks))return;
     const base=(fileName||'Документ').replace(/\.(docx|odt)$/i,'').replace(/-копия$/,'');
     const name=base+(importRisks!==null?'-копия':'')+'.'+ext;
-    const files=ext==='docx'?buildDocx(model):buildOdt(model);
+    const generated=ext==='docx'?buildDocx(model,sourcePackage?.kind==='docx'?sourceDocMeta:null):buildOdt(model);
+    const files=ext==='docx'&&sourcePackage?.kind==='docx'?mergeDocx(sourcePackage.files,generated):generated;
     const zip=await ATLZip.write(files);
     atlDownload(name,zip);
     fileName=name;fileExt=ext;dirty=false;
@@ -653,6 +691,8 @@ async function openFile(file){
     else if(files.has('content.xml')&&(files.get('mimetype')?ATL.str(files.get('mimetype')).includes('opendocument.text'):true)){mdl=parseOdt(files);ext='odt'}
     else throw new Error('Файл не похож на DOCX или ODT');
     model=mdl;fileName=file.name;fileExt=ext;dirty=false;
+    sourcePackage={kind:ext,files};
+    if(ext!=='docx'){sourceDocMeta=null;opaqueBlocks=new Map()}
     importRisks=atlAnalyzePackage(files,ext);
     atl$('#atl-filename').textContent=file.name;
     render();
@@ -662,6 +702,7 @@ async function openFile(file){
 function newDoc(){
   model=[{type:'h1',align:'left',size:0,runs:[R('Без заголовка')]},{type:'p',align:'left',size:0,runs:[R('')] }];
   fileName='Без имени';fileExt=null;dirty=false;importRisks=null;
+  sourcePackage=null;sourceDocMeta=null;opaqueBlocks=new Map();
   atl$('#atl-filename').textContent=fileName;
   render();
   atl$('#atl-page').focus();

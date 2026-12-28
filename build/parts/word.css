@@ -16,3 +16,5 @@
 .atl-page ::selection{background:#bfe6ef}
 .atl-page .atl-tab{display:inline-block;width:2.2em}
 .atl-word-meta{display:flex;gap:6px;align-items:center}
+.atl-page .atl-opaque{margin:12px 0;padding:14px 16px;border:1px dashed #94aebc;border-radius:6px;background:#edf5f8;color:#36586a;font-size:13px;line-height:1.5;user-select:none;cursor:not-allowed}
+.atl-page .atl-opaque::before{content:'Сохранённый объект';display:block;font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:#0e7490;font-weight:700;margin-bottom:3px}
