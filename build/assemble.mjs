@@ -24,7 +24,7 @@ const slides={title:'Слайды',formats:['pptx'],ribbon:
  group('Вставка',btn('Текст','data-add="text"')+btn('▭','data-add="rect" title="Прямоугольник"')+btn('◯','data-add="ellipse" title="Эллипс"')+btn('▧ Фото','data-add="image"'))+
  group('Формат',`<span id="sl-format" style="display:flex;align-items:center;gap:4px">`+btn('<b>B</b>','data-fmt="bold"')+btn('<i>I</i>','data-fmt="italic"')+btn('<u>U</u>','data-fmt="underline"')+`<input id="sl-size" class="atl-input atl-num" type="number" min="6" max="96" value="18" title="Кегль">`+color('sl-color','#1b2a35','Цвет текста')+`</span>`)+
  group('Фигура',`<span id="pos-group" class="atl-pos-grid">`+['x','y','w','h'].map(k=>`<label>${k.toUpperCase()} <input class="atl-input" id="sl-${k}" type="number" value="0"></label>`).join('')+`</span>`+color('sl-fill','#0e7490','Заливка')+btn('⧉','id="sl-dup" title="Дублировать фигуру"')+btn('✕','id="sl-del" title="Удалить фигуру"'))+
- group('Слайд',color('sl-bg','#ffffff','Цвет фона')),
+ group('Слайд',color('sl-bg','#ffffff','Цвет фона')+btn('▶ Показ','id="sl-present" title="Начать показ (F5)"')),
  work:`<main class="atl-work atl-work-slides"><aside class="atl-slides-side"><div class="atl-side-head">Слайды</div><div id="sl-thumbs"></div></aside><div id="sl-stage" class="atl-stage"><div id="sl-canvas" class="atl-slide-canvas" aria-label="Слайд"></div></div></main>`,
  status:'<span class="st-item" id="st-slides">Слайдов: 0</span><span class="st-item" id="st-shapes">Фигур: 0</span>',file:'atlantis-slides.html',css:'slides.css',js:'slides.js'};
 for(const app of [writer,sheets,slides]){

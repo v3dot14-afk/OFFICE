@@ -659,6 +659,47 @@ function newPres(){
   renderCanvas();
 }
 
+/* ---------- Показ: без редактирования исходного слайда ---------- */
+let presenting=false;
+function fitPresentation(){
+  const frame=atl$('#sl-present-frame');if(!frame)return;
+  const scale=Math.min(window.innerWidth/960,window.innerHeight/540);
+  frame.style.transform='translate(-50%,-50%) scale('+scale+')';
+}
+function renderPresentation(){
+  const frame=atl$('#sl-present-frame');if(!frame)return;
+  const s=slide();frame.innerHTML='';frame.style.background=s.bg||'#fff';
+  s.shapes.forEach(sh=>frame.appendChild(shapeToEl(sh,false)));
+  atl$('#sl-present-counter').textContent=(state.active+1)+' / '+state.slides.length;
+  fitPresentation();
+}
+function stopPresentation(){
+  if(!presenting)return;
+  presenting=false;atl$('#sl-present-overlay')?.remove();
+  window.removeEventListener('resize',fitPresentation);
+  renderCanvas();
+}
+function showPresentation(){
+  if(presenting)return;
+  commitShapeText();renderCanvas();presenting=true;
+  const overlay=atlEl('<div class="atl-present" id="sl-present-overlay" role="dialog" aria-label="Показ слайдов" tabindex="-1"><div class="atl-present-view" id="sl-present-frame"></div><div class="atl-present-controls"><button type="button" data-nav="prev" title="Предыдущий слайд">←</button><span id="sl-present-counter"></span><button type="button" data-nav="next" title="Следующий слайд">→</button><button type="button" data-nav="close" title="Завершить показ">✕</button></div></div>');
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click',e=>{
+    const nav=e.target.closest('[data-nav]')?.dataset.nav;
+    if(nav==='close')stopPresentation();
+    else if(nav==='prev')presentMove(-1);
+    else if(nav==='next')presentMove(1);
+    else if(e.target===overlay)presentMove(1);
+  });
+  window.addEventListener('resize',fitPresentation);
+  renderPresentation();overlay.focus();
+}
+function presentMove(delta){
+  if(!presenting)return;
+  state.active=ATL.clamp(state.active+delta,0,state.slides.length-1);
+  state.sel=null;renderPresentation();
+}
+
 /* ---------- Масштаб холста ---------- */
 function fitCanvas(){
   const stage=atl$('#sl-stage');
@@ -679,6 +720,14 @@ function init(){
   window.addEventListener('resize',fitCanvas);
 
   bindCanvas();
+  atl$('#sl-present').addEventListener('click',showPresentation);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='F5'){e.preventDefault();showPresentation();return}
+    if(!presenting)return;
+    if(['Escape','Esc'].includes(e.key)){e.preventDefault();stopPresentation()}
+    else if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();presentMove(1)}
+    else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();presentMove(-1)}
+  });
 
   // Лента: слайды
   atl$$('#atl-ribbon [data-slide]').forEach(b=>b.addEventListener('click',()=>{

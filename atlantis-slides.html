@@ -177,7 +177,15 @@ button{font:inherit}
 .atl-pos-grid label{font-size:10px;color:var(--atl-mute);display:flex;align-items:center;gap:3px}
 .atl-pos-grid .atl-input{width:56px;padding:3px 6px;font-size:12px}
 .atl-disabled{opacity:.4;pointer-events:none}
-</style></head><body><header class="atl-header"><div class="atl-logo" aria-label="Логотип Atlantis">✦</div><div class="atl-brand">Atlantis<small>Office</small></div><span class="atl-module-chip">Слайды</span><span class="atl-filename" id="atl-filename">Без имени</span><div class="spacer"></div><button class="atl-btn hdr" id="btn-new">＋ Новый</button><button class="atl-btn hdr" id="btn-open">↥ Открыть</button><div class="atl-drop"><button class="atl-btn hdr primary" id="btn-save">↧ Сохранить</button><div class="atl-drop-menu" id="save-menu"><div class="dd-title">Формат файла</div><button data-fmt="pptx"><span class="fmt">PPTX</span> Сохранить как .pptx</button></div></div></header><nav class="atl-ribbon" id="atl-ribbon" aria-label="Панель инструментов"><div class="atl-group"><div class="g-btns"><button class="atl-btn sm" data-slide="add">＋ Новый</button><button class="atl-btn sm" data-slide="dup">⧉ Копия</button><button class="atl-btn sm" data-slide="del" title="Удалить">✕</button><button class="atl-btn sm" data-slide="up" title="Выше">↑</button><button class="atl-btn sm" data-slide="down" title="Ниже">↓</button></div><div class="g-lbl">Слайды</div></div><div class="atl-group"><div class="g-btns"><button class="atl-btn sm" data-add="text">Текст</button><button class="atl-btn sm" data-add="rect" title="Прямоугольник">▭</button><button class="atl-btn sm" data-add="ellipse" title="Эллипс">◯</button><button class="atl-btn sm" data-add="image">▧ Фото</button></div><div class="g-lbl">Вставка</div></div><div class="atl-group"><div class="g-btns"><span id="sl-format" style="display:flex;align-items:center;gap:4px"><button class="atl-btn sm" data-fmt="bold"><b>B</b></button><button class="atl-btn sm" data-fmt="italic"><i>I</i></button><button class="atl-btn sm" data-fmt="underline"><u>U</u></button><input id="sl-size" class="atl-input atl-num" type="number" min="6" max="96" value="18" title="Кегль"><input class="atl-color" id="sl-color" type="color" value="#1b2a35" title="Цвет текста"></span></div><div class="g-lbl">Формат</div></div><div class="atl-group"><div class="g-btns"><span id="pos-group" class="atl-pos-grid"><label>X <input class="atl-input" id="sl-x" type="number" value="0"></label><label>Y <input class="atl-input" id="sl-y" type="number" value="0"></label><label>W <input class="atl-input" id="sl-w" type="number" value="0"></label><label>H <input class="atl-input" id="sl-h" type="number" value="0"></label></span><input class="atl-color" id="sl-fill" type="color" value="#0e7490" title="Заливка"><button class="atl-btn sm" id="sl-dup" title="Дублировать фигуру">⧉</button><button class="atl-btn sm" id="sl-del" title="Удалить фигуру">✕</button></div><div class="g-lbl">Фигура</div></div><div class="atl-group"><div class="g-btns"><input class="atl-color" id="sl-bg" type="color" value="#ffffff" title="Цвет фона"></div><div class="g-lbl">Слайд</div></div></nav><main class="atl-work atl-work-slides"><aside class="atl-slides-side"><div class="atl-side-head">Слайды</div><div id="sl-thumbs"></div></aside><div id="sl-stage" class="atl-stage"><div id="sl-canvas" class="atl-slide-canvas" aria-label="Слайд"></div></div></main><footer class="atl-status"><span class="st-item" id="st-slides">Слайдов: 0</span><span class="st-item" id="st-shapes">Фигур: 0</span><div class="spacer"></div><span class="brand-mark">Atlantis Office · Слайды</span></footer><script>/* ============ Atlantis Office — общий движок (без внешних зависимостей) ============ */
+
+/* Presentation mode: independent, read-only view. */
+.atl-present{position:fixed;inset:0;background:#07151e;z-index:500;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.atl-present-view{width:960px;height:540px;position:absolute;top:50%;left:50%;transform-origin:center;background:#fff;box-shadow:0 0 60px #0007;overflow:hidden}
+.atl-present-controls{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#062538db;border:1px solid #ffffff30;color:#fff;padding:6px 10px;border-radius:25px;z-index:501}
+.atl-present-controls button{border:0;border-radius:16px;background:#ffffff29;color:#fff;padding:5px 11px;cursor:pointer;font-size:14px}
+.atl-present-controls button:hover{background:#0e7490}
+@media print{.atl-present{display:none}}
+</style></head><body><header class="atl-header"><div class="atl-logo" aria-label="Логотип Atlantis">✦</div><div class="atl-brand">Atlantis<small>Office</small></div><span class="atl-module-chip">Слайды</span><span class="atl-filename" id="atl-filename">Без имени</span><div class="spacer"></div><button class="atl-btn hdr" id="btn-new">＋ Новый</button><button class="atl-btn hdr" id="btn-open">↥ Открыть</button><div class="atl-drop"><button class="atl-btn hdr primary" id="btn-save">↧ Сохранить</button><div class="atl-drop-menu" id="save-menu"><div class="dd-title">Формат файла</div><button data-fmt="pptx"><span class="fmt">PPTX</span> Сохранить как .pptx</button></div></div></header><nav class="atl-ribbon" id="atl-ribbon" aria-label="Панель инструментов"><div class="atl-group"><div class="g-btns"><button class="atl-btn sm" data-slide="add">＋ Новый</button><button class="atl-btn sm" data-slide="dup">⧉ Копия</button><button class="atl-btn sm" data-slide="del" title="Удалить">✕</button><button class="atl-btn sm" data-slide="up" title="Выше">↑</button><button class="atl-btn sm" data-slide="down" title="Ниже">↓</button></div><div class="g-lbl">Слайды</div></div><div class="atl-group"><div class="g-btns"><button class="atl-btn sm" data-add="text">Текст</button><button class="atl-btn sm" data-add="rect" title="Прямоугольник">▭</button><button class="atl-btn sm" data-add="ellipse" title="Эллипс">◯</button><button class="atl-btn sm" data-add="image">▧ Фото</button></div><div class="g-lbl">Вставка</div></div><div class="atl-group"><div class="g-btns"><span id="sl-format" style="display:flex;align-items:center;gap:4px"><button class="atl-btn sm" data-fmt="bold"><b>B</b></button><button class="atl-btn sm" data-fmt="italic"><i>I</i></button><button class="atl-btn sm" data-fmt="underline"><u>U</u></button><input id="sl-size" class="atl-input atl-num" type="number" min="6" max="96" value="18" title="Кегль"><input class="atl-color" id="sl-color" type="color" value="#1b2a35" title="Цвет текста"></span></div><div class="g-lbl">Формат</div></div><div class="atl-group"><div class="g-btns"><span id="pos-group" class="atl-pos-grid"><label>X <input class="atl-input" id="sl-x" type="number" value="0"></label><label>Y <input class="atl-input" id="sl-y" type="number" value="0"></label><label>W <input class="atl-input" id="sl-w" type="number" value="0"></label><label>H <input class="atl-input" id="sl-h" type="number" value="0"></label></span><input class="atl-color" id="sl-fill" type="color" value="#0e7490" title="Заливка"><button class="atl-btn sm" id="sl-dup" title="Дублировать фигуру">⧉</button><button class="atl-btn sm" id="sl-del" title="Удалить фигуру">✕</button></div><div class="g-lbl">Фигура</div></div><div class="atl-group"><div class="g-btns"><input class="atl-color" id="sl-bg" type="color" value="#ffffff" title="Цвет фона"><button class="atl-btn sm" id="sl-present" title="Начать показ (F5)">▶ Показ</button></div><div class="g-lbl">Слайд</div></div></nav><main class="atl-work atl-work-slides"><aside class="atl-slides-side"><div class="atl-side-head">Слайды</div><div id="sl-thumbs"></div></aside><div id="sl-stage" class="atl-stage"><div id="sl-canvas" class="atl-slide-canvas" aria-label="Слайд"></div></div></main><footer class="atl-status"><span class="st-item" id="st-slides">Слайдов: 0</span><span class="st-item" id="st-shapes">Фигур: 0</span><div class="spacer"></div><span class="brand-mark">Atlantis Office · Слайды</span></footer><script>/* ============ Atlantis Office — общий движок (без внешних зависимостей) ============ */
 'use strict';
 
 /* ---------- Утилиты ---------- */
@@ -1011,6 +1019,47 @@ function newPres(){
   renderCanvas();
 }
 
+/* ---------- Показ: без редактирования исходного слайда ---------- */
+let presenting=false;
+function fitPresentation(){
+  const frame=atl$('#sl-present-frame');if(!frame)return;
+  const scale=Math.min(window.innerWidth/960,window.innerHeight/540);
+  frame.style.transform='translate(-50%,-50%) scale('+scale+')';
+}
+function renderPresentation(){
+  const frame=atl$('#sl-present-frame');if(!frame)return;
+  const s=slide();frame.innerHTML='';frame.style.background=s.bg||'#fff';
+  s.shapes.forEach(sh=>frame.appendChild(shapeToEl(sh,false)));
+  atl$('#sl-present-counter').textContent=(state.active+1)+' / '+state.slides.length;
+  fitPresentation();
+}
+function stopPresentation(){
+  if(!presenting)return;
+  presenting=false;atl$('#sl-present-overlay')?.remove();
+  window.removeEventListener('resize',fitPresentation);
+  renderCanvas();
+}
+function showPresentation(){
+  if(presenting)return;
+  commitShapeText();renderCanvas();presenting=true;
+  const overlay=atlEl('<div class="atl-present" id="sl-present-overlay" role="dialog" aria-label="Показ слайдов" tabindex="-1"><div class="atl-present-view" id="sl-present-frame"></div><div class="atl-present-controls"><button type="button" data-nav="prev" title="Предыдущий слайд">←</button><span id="sl-present-counter"></span><button type="button" data-nav="next" title="Следующий слайд">→</button><button type="button" data-nav="close" title="Завершить показ">✕</button></div></div>');
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click',e=>{
+    const nav=e.target.closest('[data-nav]')?.dataset.nav;
+    if(nav==='close')stopPresentation();
+    else if(nav==='prev')presentMove(-1);
+    else if(nav==='next')presentMove(1);
+    else if(e.target===overlay)presentMove(1);
+  });
+  window.addEventListener('resize',fitPresentation);
+  renderPresentation();overlay.focus();
+}
+function presentMove(delta){
+  if(!presenting)return;
+  state.active=ATL.clamp(state.active+delta,0,state.slides.length-1);
+  state.sel=null;renderPresentation();
+}
+
 /* ---------- Масштаб холста ---------- */
 function fitCanvas(){
   const stage=atl$('#sl-stage');
@@ -1031,6 +1080,14 @@ function init(){
   window.addEventListener('resize',fitCanvas);
 
   bindCanvas();
+  atl$('#sl-present').addEventListener('click',showPresentation);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='F5'){e.preventDefault();showPresentation();return}
+    if(!presenting)return;
+    if(['Escape','Esc'].includes(e.key)){e.preventDefault();stopPresentation()}
+    else if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();presentMove(1)}
+    else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();presentMove(-1)}
+  });
 
   // Лента: слайды
   atl$$('#atl-ribbon [data-slide]').forEach(b=>b.addEventListener('click',()=>{

@@ -18,3 +18,11 @@
 .atl-pos-grid label{font-size:10px;color:var(--atl-mute);display:flex;align-items:center;gap:3px}
 .atl-pos-grid .atl-input{width:56px;padding:3px 6px;font-size:12px}
 .atl-disabled{opacity:.4;pointer-events:none}
+
+/* Presentation mode: independent, read-only view. */
+.atl-present{position:fixed;inset:0;background:#07151e;z-index:500;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.atl-present-view{width:960px;height:540px;position:absolute;top:50%;left:50%;transform-origin:center;background:#fff;box-shadow:0 0 60px #0007;overflow:hidden}
+.atl-present-controls{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#062538db;border:1px solid #ffffff30;color:#fff;padding:6px 10px;border-radius:25px;z-index:501}
+.atl-present-controls button{border:0;border-radius:16px;background:#ffffff29;color:#fff;padding:5px 11px;cursor:pointer;font-size:14px}
+.atl-present-controls button:hover{background:#0e7490}
+@media print{.atl-present{display:none}}
