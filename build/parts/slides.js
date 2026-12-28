@@ -5,7 +5,7 @@ const P=(()=>{
 
 const PX2EMU=12700; // 960px ↔ 12192000 EMU
 let state={slides:[],active:0,sel:null,editing:null};
-let fileName='Без имени',fileExt=null;
+let fileName='Без имени',fileExt=null,importRisks=null;
 
 /* ---------- Модель ---------- */
 function blankRun(t,ex){return Object.assign({t:t||'',b:0,i:0,u:0,sz:0,color:'',font:''},ex||{})}
@@ -630,8 +630,9 @@ function parsePptx(files){
 async function saveAs(ext){
   try{
     stopEditing();
-    const base=(fileName||'Презентация').replace(/\.pptx$/i,'');
-    const name=base+'.'+ext;
+    if(importRisks!==null&&!await atlConfirmImportSave(importRisks))return;
+    const base=(fileName||'Презентация').replace(/\.pptx$/i,'').replace(/-копия$/,'');
+    const name=base+(importRisks!==null?'-копия':'')+'.'+ext;
     const zip=await ATLZip.write(buildPptx());
     atlDownload(name,zip);
     fileName=name;fileExt=ext;
@@ -647,14 +648,15 @@ async function openFile(file){
     if(!files.has('ppt/presentation.xml'))throw new Error('Файл не похож на PPTX');
     const slides=parsePptx(files);
     state={slides,active:0,sel:null,editing:null};
+    importRisks=atlAnalyzePackage(files,'pptx');
     fileName=file.name;fileExt='pptx';
     atl$('#atl-filename').textContent=file.name;
     renderCanvas();
-    atlToast('Открыто: '+file.name);
+    atlToast('Открыто: '+file.name+' — сохранение только отдельной копией');
   }catch(e){console.error(e);atlToast('Не удалось открыть файл: '+e.message,true)}
 }
 function newPres(){
-  state=sample();fileName='Без имени';fileExt=null;
+  state=sample();fileName='Без имени';fileExt=null;importRisks=null;
   atl$('#atl-filename').textContent=fileName;
   renderCanvas();
 }

@@ -60,6 +60,46 @@ function atlModal({title,body,buttons}){
   return {el:ov,close};
 }
 
+/* ---------- Безопасность импорта ---------- */
+function atlAnalyzePackage(files,kind){
+  const reasons=[];
+  const paths=[...files.keys()];
+  const check=(label,pattern)=>{if(paths.some(p=>pattern.test(p)))reasons.push(label)};
+  if(kind==='docx'){
+    check('изображения и вложения',/^word\/(media|embeddings)\//);
+    check('примечания и сноски',/^word\/(comments|footnotes|endnotes)/);
+    const xml=files.get('word/document.xml');
+    if(xml){const text=ATL.str(xml);if(/<w:tbl(?:\s|>)/.test(text))reasons.push('таблицы');
+      if(/<(?:w:drawing|w:pict|w:object|w:sdt|w:hyperlink|w:ins|w:del)(?:\s|>)/.test(text))reasons.push('объекты, ссылки или исправления')}
+  }else if(kind==='odt'){
+    check('изображения и вложения',/^(Pictures|Object|Thumbnails)\//);
+    const xml=files.get('content.xml');if(xml&&/<(?:table:table|draw:frame|text:note|text:tracked-changes)(?:\s|>)/.test(ATL.str(xml)))reasons.push('таблицы, иллюстрации или примечания');
+  }else if(kind==='xlsx'){
+    check('диаграммы и сводные таблицы',/^xl\/(charts|pivot|drawings)\//);
+    check('макросы или подключения',/^xl\/(vbaProject|connections|externalLinks)/);
+    if(paths.some(p=>/^xl\/worksheets\/sheet\d+\.xml$/.test(p)&&/<(?:mergeCell|conditionalFormatting|dataValidation|autoFilter)(?:\s|>)/.test(ATL.str(files.get(p)))))reasons.push('объединения, правила или фильтры');
+  }else if(kind==='ods'){
+    check('графика или объекты',/^(Pictures|Object)\//);
+    const xml=files.get('content.xml');if(xml&&/<(?:draw:frame|table:database-range|table:covered-table-cell)(?:\s|>)/.test(ATL.str(xml)))reasons.push('объекты, фильтры или объединения');
+  }else if(kind==='pptx'){
+    check('анимации, заметки или медиафайлы',/^ppt\/(notesSlides|media|comments)\//);
+    if(paths.some(p=>/^ppt\/slides\/slide\d+\.xml$/.test(p)&&/<(?:p:graphicFrame|p:grpSp|p:cxnSp|p:timing)(?:\s|>)/.test(ATL.str(files.get(p)))))reasons.push('таблицы, группы или анимации');
+  }
+  return reasons;
+}
+function atlConfirmImportSave(reasons){
+  return new Promise(resolve=>{
+    let settled=false;
+    const done=value=>{if(settled)return;settled=true;resolve(value)};
+    const details=reasons.length?'Не поддерживаются: '+reasons.join(', ')+'. ':'Некоторые стили или свойства могут измениться. ';
+    const m=atlModal({title:'Сохранение импортированного файла',
+      body:ATL.escHtml(details+'Этот редактор пока не сохраняет исходный документ без потерь. Будет скачана отдельная копия; исходный файл не изменится.'),
+      buttons:[{label:'Отмена',onClick:()=>done(false)},{label:'Скачать копию',primary:true,onClick:()=>done(true)}]});
+    m.el.querySelector('.m-close').addEventListener('click',()=>done(false));
+    m.el.addEventListener('mousedown',e=>{if(e.target===m.el)done(false)});
+  });
+}
+
 /* ---------- Файлы ---------- */
 function atlDownload(name,data){
   const blob=data instanceof Blob?data:new Blob([data],{type:'application/octet-stream'});

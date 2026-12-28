@@ -8,6 +8,7 @@ const S=(()=>{
   const ROWS=80,COLS=26;
   let state={sheets:[],active:0,sel:{r:0,c:0}};
   let editing=false;
+  let importRisks=null;
 
   /* ---------- Модель ---------- */
   function newSheet(name){return {name:name||'Лист1',rows:[]}}
@@ -58,7 +59,8 @@ const S=(()=>{
   function recalc(){
     state.sheets.forEach(sh=>{
       sh.rows.forEach((row,r)=>row.forEach((cell,c)=>{
-        if(cell&&cell.v.startsWith('=')){
+        if(!cell)return;
+        if(cell.v.startsWith('=')){
           try{const v=cellVal(sh,r,c,new Set());cell._val=(typeof v==='number')?v:v}
           catch(e){cell._val={err:e.fxErr||'#ОШИБКА!'}}
         }else cell._val=null;
@@ -630,8 +632,9 @@ const S=(()=>{
   async function saveAs(ext){
     try{
       recalc();
-      const base=(fileName||'Книга').replace(/\.(xlsx|ods)$/i,'');
-      const name=base+'.'+ext;
+      if(importRisks!==null&&!await atlConfirmImportSave(importRisks))return;
+      const base=(fileName||'Книга').replace(/\.(xlsx|ods)$/i,'').replace(/-копия$/,'');
+      const name=base+(importRisks!==null?'-копия':'')+'.'+ext;
       const files=ext==='xlsx'?buildXlsx():buildOds();
       const zip=await ATLZip.write(files);
       atlDownload(name,zip);
@@ -650,15 +653,16 @@ const S=(()=>{
       else if(files.has('content.xml')&&(files.get('mimetype')?ATL.str(files.get('mimetype')).includes('opendocument.spreadsheet'):true)){sheets=parseOds(files);ext='ods'}
       else throw new Error('Файл не похож на XLSX или ODS');
       state={sheets,active:0,sel:{r:0,c:0}};
+      importRisks=atlAnalyzePackage(files,ext);
       fileName=file.name;fileExt=ext;
       atl$('#atl-filename').textContent=file.name;
       render();
-      atlToast('Открыто: '+file.name);
+      atlToast('Открыто: '+file.name+' — сохранение только отдельной копией');
     }catch(e){console.error(e);atlToast('Не удалось открыть файл: '+e.message,true)}
   }
   function newBook(){
     state=sample();
-    fileName='Без имени';fileExt=null;
+    fileName='Без имени';fileExt=null;importRisks=null;
     atl$('#atl-filename').textContent=fileName;
     render();
   }

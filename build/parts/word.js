@@ -12,6 +12,7 @@ let model=[];
 let fileName='Без имени';
 let fileExt=null;        // 'docx' | 'odt' | null
 let dirty=false;
+let importRisks=null;
 let pendingBlock=null;   // стиль абзаца для кнопки «Обычный/Заголовок»
 function markDirty(value){dirty=!!value}
 
@@ -631,8 +632,9 @@ function byLocal(root,name){
 async function saveAs(ext){
   try{
     domToModel();
-    const base=(fileName||'Документ').replace(/\.(docx|odt)$/i,'');
-    const name=base+'.'+ext;
+    if(importRisks!==null&&!await atlConfirmImportSave(importRisks))return;
+    const base=(fileName||'Документ').replace(/\.(docx|odt)$/i,'').replace(/-копия$/,'');
+    const name=base+(importRisks!==null?'-копия':'')+'.'+ext;
     const files=ext==='docx'?buildDocx(model):buildOdt(model);
     const zip=await ATLZip.write(files);
     atlDownload(name,zip);
@@ -651,14 +653,15 @@ async function openFile(file){
     else if(files.has('content.xml')&&(files.get('mimetype')?ATL.str(files.get('mimetype')).includes('opendocument.text'):true)){mdl=parseOdt(files);ext='odt'}
     else throw new Error('Файл не похож на DOCX или ODT');
     model=mdl;fileName=file.name;fileExt=ext;dirty=false;
+    importRisks=atlAnalyzePackage(files,ext);
     atl$('#atl-filename').textContent=file.name;
     render();
-    atlToast('Открыто: '+file.name);
+    atlToast('Открыто: '+file.name+' — сохранение только отдельной копией');
   }catch(e){console.error(e);atlToast('Не удалось открыть файл: '+e.message,true)}
 }
 function newDoc(){
   model=[{type:'h1',align:'left',size:0,runs:[R('Без заголовка')]},{type:'p',align:'left',size:0,runs:[R('')] }];
-  fileName='Без имени';fileExt=null;dirty=false;
+  fileName='Без имени';fileExt=null;dirty=false;importRisks=null;
   atl$('#atl-filename').textContent=fileName;
   render();
   atl$('#atl-page').focus();
